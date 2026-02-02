@@ -1,0 +1,201 @@
+import React, { useState, useRef } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  Alert,
+  TouchableOpacity,
+  KeyboardAvoidingView,
+  Platform,
+  SafeAreaView,
+  Image,
+  ScrollView,
+} from 'react-native';
+import { Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
+
+export default function Register() {
+  const [nom, setNom] = useState('');
+  const [prenom, setPrenom] = useState('');
+  const [telephone, setTelephone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const [showPass, setShowPass] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+
+  const scrollViewRef = useRef<ScrollView>(null);
+
+  // --- Logic ---
+  const isPhoneValid = /^[67]\d{8}$/.test(telephone);
+  const isPasswordValid = password.length >= 6 && /[A-Z]/.test(password) && /[0-9]/.test(password);
+  const isConfirmValid = isPasswordValid && confirmPassword === password && confirmPassword !== '';
+  const isFormValid = nom && prenom && isPhoneValid && isPasswordValid && isConfirmValid;
+
+  return (
+    <SafeAreaView className="flex-1 bg-white">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+        className="flex-1">
+        <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          className="px-6 py-4">
+          <View className="items-center">
+            <Image
+              source={require('../../assets/logo-bellacure.png')}
+              resizeMode="contain"
+              style={{
+                height: 160,
+                width: 300,
+              }}
+            />
+          </View>
+
+          <View className="items-center">
+            <Text className="text-2xl font-extrabold text-slate-800">Créer un compte</Text>
+            <Text className="mt-1 text-center text-sm font-medium text-[#86be3f]">
+              Inscrivez-vous pour commencer !
+            </Text>
+          </View>
+
+          <View className="gap-y-3">
+            <View>
+              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Nom</Text>
+              <TextInput
+                className="rounded-xl border-2 border-slate-100 bg-white px-4 py-3 text-slate-900 focus:border-[#69d0a1]"
+                placeholder="Nom"
+                value={nom}
+                onChangeText={setNom}
+              />
+            </View>
+
+            <View>
+              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Prénom</Text>
+              <TextInput
+                className="rounded-xl border-2 border-slate-100 bg-white px-4 py-3 text-slate-900 focus:border-[#69d0a1]"
+                placeholder="Prénom"
+                value={prenom}
+                onChangeText={setPrenom}
+              />
+            </View>
+
+            <View>
+              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Téléphone</Text>
+              <View
+                className={`flex-row items-center overflow-hidden rounded-xl border-2 bg-white ${isPhoneValid ? 'border-[#86be3f]' : 'border-slate-100'}`}>
+                <View className="border-r border-slate-100 bg-slate-50 px-3 py-3">
+                  <Text className="font-bold text-[#459d77]">+212</Text>
+                </View>
+                <TextInput
+                  className="flex-1 px-4 py-3 text-slate-900"
+                  placeholder="6 00 00 00 00"
+                  keyboardType="phone-pad"
+                  maxLength={9}
+                  value={telephone}
+                  onChangeText={setTelephone}
+                />
+                {isPhoneValid && (
+                  <View className="pr-3">
+                    <CheckCircle2 size={18} color="#86be3f" />
+                  </View>
+                )}
+              </View>
+            </View>
+
+            <View>
+              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Mot de passe</Text>
+              <View
+                className={`flex-row items-center rounded-xl border-2 bg-white px-4 ${
+                  isPasswordValid
+                    ? 'border-[#86be3f]'
+                    : password.length > 0
+                      ? 'border-red-400'
+                      : 'border-slate-100'
+                }`}>
+                <TextInput
+                  className="flex-1 py-3 text-slate-900"
+                  placeholder="••••••••"
+                  secureTextEntry={!showPass}
+                  value={password}
+                  onChangeText={setPassword}
+                  onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+                />
+                <View className="flex-row items-center gap-x-2">
+                  {isPasswordValid && <CheckCircle2 size={16} color="#86be3f" />}
+                  <TouchableOpacity onPress={() => setShowPass(!showPass)}>
+                    {showPass ? (
+                      <EyeOff size={20} color="#94a3b8" />
+                    ) : (
+                      <Eye size={20} color="#94a3b8" />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+
+            <View>
+              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">
+                Confirmer Mot de passe
+              </Text>
+              <View
+                className={`flex-row items-center rounded-xl border-2 bg-white px-4 ${
+                  isConfirmValid
+                    ? 'border-[#86be3f]'
+                    : confirmPassword.length > 0
+                      ? 'border-red-400'
+                      : 'border-slate-100'
+                }`}>
+                <TextInput
+                  className="flex-1 py-3 text-slate-900"
+                  placeholder="••••••••"
+                  secureTextEntry={!showConfirm}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+                />
+                <View className="flex-row items-center gap-x-2">
+                  {isConfirmValid && <CheckCircle2 size={16} color="#86be3f" />}
+                  <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)}>
+                    {showConfirm ? (
+                      <EyeOff size={20} color="#94a3b8" />
+                    ) : (
+                      <Eye size={20} color="#94a3b8" />
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+              <Text className="ml-1 mt-1 text-center text-[10px] text-slate-400">
+                Min. 6 caractères, 1 Majuscule, 1 Chiffre
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => isFormValid && Alert.alert('Succès', 'Bienvenue chez Bellacure')}
+              disabled={!isFormValid}
+              activeOpacity={0.9}
+              className={`mt-2 w-full flex-row items-center justify-center rounded-xl py-4 ${
+                isFormValid ? 'bg-[#9322e2] shadow-[#9322e2]/40 active:opacity-90' : 'bg-slate-200'
+              }`}>
+              <Text
+                className={`text-center text-lg font-bold ${
+                  isFormValid ? 'text-white' : 'text-slate-400'
+                }`}>
+                S'inscrire
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View className="flex-row items-center justify-center pb-2 pt-4">
+            <Text className="text-base text-slate-500">Déjà un compte ? </Text>
+            <TouchableOpacity>
+              <Text className="text-base font-bold text-[#9322e2] underline">Se connecter</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
