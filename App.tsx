@@ -1,17 +1,13 @@
 import { StatusBar } from 'expo-status-bar';
-import Register from './components/Auth/Register';
-
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Login from 'components/Auth/Login';
-import ResetPassword from 'components/Auth/ResetPassword';
 import './global.css';
+import Profil from 'components/Profil/profil';
+import { LanguageProvider } from './contexts/LanguageContext';
 
 export default function App() {
   return (
-    <>
-      <Register />
-      <Login />
+    <LanguageProvider>
+      <Profil />
       <StatusBar style="light" />
-    </>
+    </LanguageProvider>
   );
 }
