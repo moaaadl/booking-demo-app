@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
 import axios from 'axios';
+import { BASE_URL } from 'env';
 
 export default function Register() {
   const [nom, setNom] = useState('Lebouy');
@@ -37,7 +38,7 @@ export default function Register() {
 
     try {
       const response = await axios.post(
-        'http://192.168.100.208:8000/api/register',
+        `${BASE_URL}/api/register`,
         {
           // MATCHING YOUR LARAVEL CONTROLLER KEYS:
           first_name: prenom, // prenom -> first_name

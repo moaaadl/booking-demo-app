@@ -15,6 +15,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
+import { BASE_URL } from 'env';
 
 export default function Login() {
   // Form state
@@ -22,7 +23,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  
+
   // Validation state
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -91,12 +92,12 @@ export default function Login() {
     setError(null);
 
     try {
-      const response = await axios.post('http://10.0.2.2:8000/api/login', {
+      const response = await axios.post(`${BASE_URL}/api/login`, {
         telephone: phone,
         password: password,
       });
 
-      if (response.data.status) {
+      if (response.data.message) {
         Alert.alert('Succès', 'Connexion réussie!');
         // navigation.navigate('Home');
       }
@@ -104,7 +105,7 @@ export default function Login() {
       if (err.response) {
         const data = err.response.data;
         const errorMsg = data.message || 'Une erreur est survenue.';
-        
+
         if (data.errors && data.errors.telephone) {
           setError(data.errors.telephone[0]);
         } else if (data.errors && data.errors.password) {
@@ -133,24 +134,21 @@ export default function Login() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white"
-    >
+      className="flex-1 bg-white">
       <StatusBar style="dark" />
       <ScrollView
         contentContainerClassName="flex-grow"
         keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+        showsVerticalScrollIndicator={false}>
         <Animated.View
-          className="flex-1 px-6 pt-16 pb-8"
+          className="flex-1 px-6 pb-8 pt-16"
           style={{
             opacity: fadeAnim,
             transform: [{ translateY: slideAnim }],
-          }}
-        >
-          <View className="items-center mb-4">
+          }}>
+          <View className="mb-4 items-center">
             <View className="mb-6">
-              <Image 
+              <Image
                 source={require('../../assets/logo-bellacure.png')}
                 style={{ width: 360, height: 160 }}
                 resizeMode="contain"
@@ -159,32 +157,29 @@ export default function Login() {
           </View>
 
           <View className="mb-6">
-            <Text className="text-2xl font-bold text-gray-800 text-center mb-2">
-              Bienvenue !
-            </Text>
-            <Text className="text-base text-gray-600 text-center">
+            <Text className="mb-2 text-center text-2xl font-bold text-gray-800">Bienvenue !</Text>
+            <Text className="text-center text-base text-gray-600">
               Veuillez vous connecter pour accéder à votre espace Bellacure
             </Text>
           </View>
 
           {error && (
-            <View className="bg-red-50 border border-red-200 rounded-xl p-4 mb-4">
+            <View className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
               <View className="flex-row items-center">
                 <Ionicons name="alert-circle" size={20} color="#ef4444" />
-                <Text className="text-red-700 ml-2 flex-1">{error}</Text>
+                <Text className="ml-2 flex-1 text-red-700">{error}</Text>
               </View>
             </View>
           )}
 
           <View className="mb-5">
-            <Text className="text-primary-600 font-semibold mb-2 text-base">
+            <Text className="text-primary-600 mb-2 text-base font-semibold">
               Téléphone <Text className="text-red-500">(*)</Text>
             </Text>
             <View
-              className={`flex-row items-center bg-gray-50 border ${
+              className={`flex-row items-center border bg-gray-50 ${
                 phoneError ? 'border-red-400' : 'border-gray-200'
-              } rounded-xl px-4 py-3`}
-            >
+              } rounded-xl px-4 py-3`}>
               <Ionicons
                 name="call-outline"
                 size={20}
@@ -202,20 +197,17 @@ export default function Login() {
                 editable={!isLoading}
               />
             </View>
-            {phoneError && (
-              <Text className="text-red-500 text-sm mt-1 ml-1">{phoneError}</Text>
-            )}
+            {phoneError && <Text className="ml-1 mt-1 text-sm text-red-500">{phoneError}</Text>}
           </View>
 
           <View className="mb-4">
-            <Text className="text-primary-600 font-semibold mb-2 text-base">
+            <Text className="text-primary-600 mb-2 text-base font-semibold">
               Mot De Passe <Text className="text-red-500">(*)</Text>
             </Text>
             <View
-              className={`flex-row items-center bg-gray-50 border ${
+              className={`flex-row items-center border bg-gray-50 ${
                 passwordError ? 'border-red-400' : 'border-gray-200'
-              } rounded-xl px-4 py-3`}
-            >
+              } rounded-xl px-4 py-3`}>
               <Ionicons
                 name="lock-closed-outline"
                 size={20}
@@ -235,8 +227,7 @@ export default function Login() {
               <TouchableOpacity
                 onPress={() => setShowPassword(!showPassword)}
                 disabled={isLoading}
-                className="ml-2"
-              >
+                className="ml-2">
                 <Ionicons
                   name={showPassword ? 'eye-outline' : 'eye-off-outline'}
                   size={22}
@@ -245,66 +236,52 @@ export default function Login() {
               </TouchableOpacity>
             </View>
             {passwordError && (
-              <Text className="text-red-500 text-sm mt-1 ml-1">
-                {passwordError}
-              </Text>
+              <Text className="ml-1 mt-1 text-sm text-red-500">{passwordError}</Text>
             )}
           </View>
 
-          <View className="flex-row items-center justify-between mb-8">
+          <View className="mb-8 flex-row items-center justify-between">
             <TouchableOpacity
               className="flex-row items-center"
               onPress={() => setRememberMe(!rememberMe)}
               disabled={isLoading}
-              activeOpacity={0.7}
-            >
+              activeOpacity={0.7}>
               <View
-                className={`w-6 h-6 rounded-md border-2 mr-3 items-center justify-center ${
-                  rememberMe
-                    ? 'bg-primary-500 border-primary-500'
-                    : 'bg-white border-gray-300'
-                }`}
-              >
+                className={`mr-3 h-6 w-6 items-center justify-center rounded-md border-2 ${
+                  rememberMe ? 'bg-primary-500 border-primary-500' : 'border-gray-300 bg-white'
+                }`}>
                 {rememberMe && <Ionicons name="checkmark" size={16} color="white" />}
               </View>
-              <Text className="text-gray-800 text-base">Se souvenir de moi</Text>
+              <Text className="text-base text-gray-800">Se souvenir de moi</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity 
-              onPress={handleForgotPassword} 
+            <TouchableOpacity
+              onPress={handleForgotPassword}
               disabled={isLoading}
-              activeOpacity={0.7}
-            >
-              <Text className="text-accent-600 text-sm font-medium">
-                Mot de passe oublié ?
-              </Text>
+              activeOpacity={0.7}>
+              <Text className="text-accent-600 text-sm font-medium">Mot de passe oublié ?</Text>
             </TouchableOpacity>
           </View>
 
           <TouchableOpacity
-            className={`rounded-xl py-4 items-center shadow-lg ${
+            className={`items-center rounded-xl py-4 shadow-lg ${
               isLoading ? 'bg-accent-400' : 'bg-accent-500'
             }`}
             onPress={handleLogin}
             disabled={isLoading}
-            activeOpacity={0.8}
-          >
+            activeOpacity={0.8}>
             {isLoading ? (
               <ActivityIndicator color="white" size="small" />
             ) : (
-              <Text className="text-white font-bold text-lg">S'identifier</Text>
+              <Text className="text-lg font-bold text-white">S'identifier</Text>
             )}
           </TouchableOpacity>
 
-          <View className="flex-1 min-h-[20px]" />
+          <View className="min-h-[20px] flex-1" />
 
-          <View className="flex-row justify-center items-center mt-6">
-            <Text className="text-gray-600 text-base">
-              Vous n'avez déjà pas un compte ?{' '}
-            </Text>
-            <Text className="text-accent-600 font-semibold text-base">
-              S'inscrire
-            </Text>
+          <View className="mt-6 flex-row items-center justify-center">
+            <Text className="text-base text-gray-600">Vous n'avez déjà pas un compte ? </Text>
+            <Text className="text-accent-600 text-base font-semibold">S'inscrire</Text>
           </View>
         </Animated.View>
       </ScrollView>
