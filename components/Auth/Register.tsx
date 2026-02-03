@@ -12,13 +12,14 @@ import {
   ScrollView,
 } from 'react-native';
 import { Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
+import axios from 'axios';
 
 export default function Register() {
-  const [nom, setNom] = useState('');
-  const [prenom, setPrenom] = useState('');
-  const [telephone, setTelephone] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [nom, setNom] = useState('Lebouy');
+  const [prenom, setPrenom] = useState('Moaad');
+  const [telephone, setTelephone] = useState('600000000');
+  const [password, setPassword] = useState('Moaad!1');
+  const [confirmPassword, setConfirmPassword] = useState('Moaad!1');
 
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -30,6 +31,43 @@ export default function Register() {
   const isPasswordValid = password.length >= 6 && /[A-Z]/.test(password) && /[0-9]/.test(password);
   const isConfirmValid = isPasswordValid && confirmPassword === password && confirmPassword !== '';
   const isFormValid = nom && prenom && isPhoneValid && isPasswordValid && isConfirmValid;
+
+  const handleRegister = async () => {
+    if (!isFormValid) return;
+
+    try {
+      const response = await axios.post(
+        'http://192.168.100.208:8000/api/register',
+        {
+          // MATCHING YOUR LARAVEL CONTROLLER KEYS:
+          first_name: prenom, // prenom -> first_name
+          last_name: nom, // nom -> last_name
+          telephone: telephone,
+          password: password,
+        },
+        {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      Alert.alert('Succès', 'Bienvenue chez Bellacure !');
+      console.log('Token:', response.data.access_token);
+    } catch (err: any) {
+      if (err.response && err.response.data) {
+        const serverErrors = err.response.data.errors as Record<string, string[]> | undefined;
+        const message = serverErrors
+          ? Object.values(serverErrors)[0][0]
+          : err.response.data.message || 'Erreur inconnue';
+
+        Alert.alert('Erreur', message);
+      } else {
+        Alert.alert('Erreur Connexion', 'Serveur injoignable');
+      }
+    }
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-white">
@@ -173,7 +211,7 @@ export default function Register() {
             </View>
 
             <TouchableOpacity
-              onPress={() => isFormValid && Alert.alert('Succès', 'Bienvenue chez Bellacure')}
+              onPress={handleRegister}
               disabled={!isFormValid}
               activeOpacity={0.9}
               className={`mt-2 w-full flex-row items-center justify-center rounded-xl py-4 ${
