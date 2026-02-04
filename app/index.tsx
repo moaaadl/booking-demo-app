@@ -1,6 +1,6 @@
 import Login from '../components/Auth/Login';
-import Profil from 'components/Profil/profil';
+import Profil from './(tabs)/profile';
 
 export default function LoginPage() {
-  return <Profil />;
+  return <Login />;
 }

@@ -14,10 +14,11 @@ import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useRouter } from 'expo-router';
 import { styles, COLORS } from './profil.styles';
 import { BASE_URL } from 'env';
 import { useLanguage } from '../../contexts/LanguageContext';
-
+import { useTheme } from '../../contexts/ThemeContext';
 type Profile = {
   firstName: string;
   lastName: string;
@@ -70,11 +71,12 @@ const translations = {
 } as const;
 
 export default function Profil() {
+  const router = useRouter();
+  const { theme, isDark, colors, setTheme } = useTheme();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [detailsVisible, setDetailsVisible] = useState(false);
   const [changePassVisible, setChangePassVisible] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -87,7 +89,6 @@ export default function Profil() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const { language, setLanguage } = useLanguage();
 
-  const isDark = theme === 'dark';
   const copy = translations[language];
 
   useEffect(() => {
@@ -96,8 +97,13 @@ export default function Profil() {
       setLoadError(null);
       try {
         const token = await AsyncStorage.getItem('token');
+        if (!token) {
+          setLoadError(language === 'Français' ? 'Token manquant: connectez-vous.' : 'Missing token: please log in.');
+          return;
+        }
+
         const res = await axios.get(`${BASE_URL}/api/profile`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          headers: { Authorization: `Bearer ${token}` },
         });
 
         const data = res.data?.data ?? res.data ?? {};
@@ -118,28 +124,28 @@ export default function Profil() {
 
   const themeStyles = useMemo(
     () => ({
-      screen: { backgroundColor: isDark ? '#0b1220' : '#fff' },
-      container: { backgroundColor: isDark ? '#0f172a' : COLORS.surface },
+      screen: { backgroundColor: colors.background },
+      container: { backgroundColor: colors.surface },
       card: {
-        backgroundColor: isDark ? '#0f172a' : '#fff',
-        borderWidth: isDark ? 1 : 0,
-        borderColor: isDark ? '#1f2937' : COLORS.border,
+        backgroundColor: colors.card,
+        borderWidth: 1,
+        borderColor: colors.border,
       },
-      titleText: { color: isDark ? '#f8fafc' : COLORS.ink },
-      subText: { color: isDark ? '#cbd5e1' : COLORS.slate },
-      bodyText: { color: isDark ? '#e5e7eb' : COLORS.ink },
-      rowBorder: { borderColor: isDark ? '#1f2937' : COLORS.border },
+      titleText: { color: colors.text },
+      subText: { color: colors.subtext },
+      bodyText: { color: colors.text },
+      rowBorder: { borderColor: colors.border },
       chip: {
-        backgroundColor: isDark ? '#0f172a' : '#fff',
-        borderColor: isDark ? '#1f2937' : COLORS.border,
+        backgroundColor: colors.card,
+        borderColor: colors.border,
       },
-      chipText: { color: isDark ? '#e2e8f0' : COLORS.slate },
-      modalCard: { backgroundColor: isDark ? '#111827' : '#fff' },
-      modalTitle: { color: isDark ? '#f8fafc' : COLORS.ink },
-      infoLabel: { color: isDark ? '#cbd5e1' : COLORS.slate },
-      infoValue: { color: isDark ? '#f8fafc' : COLORS.ink },
+      chipText: { color: colors.subtext },
+      modalCard: { backgroundColor: colors.card },
+      modalTitle: { color: colors.text },
+      infoLabel: { color: colors.subtext },
+      infoValue: { color: colors.text },
     }),
-    [isDark]
+    [colors]
   );
 
   const initials = useMemo(() => {
@@ -148,8 +154,9 @@ export default function Profil() {
     return `${firstInitial}${lastInitial}`.toUpperCase();
   }, [profile?.firstName, profile?.lastName]);
 
-  const handleLogout = () => {
-    Alert.alert('Logout', 'You have been logged out.');
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem('token');
+    router.replace('/');
   };
 
   const closeChangePassword = () => {
@@ -308,7 +315,7 @@ export default function Profil() {
           </View>
           <View style={[styles.linkRow, themeStyles.rowBorder]}>
             <View style={styles.linkLeft}>
-              <View style={[styles.linkIcon, { backgroundColor: COLORS.green1 + '1a' }]}>
+              <View style={[styles.linkIcon, { backgroundColor: isDark ? '#1e293b' : COLORS.green1 + '1a' }]}>
                 <Ionicons name={theme === 'dark' ? 'moon' : 'sunny'} size={18} color={COLORS.green1} />
               </View>
               <Text style={[styles.linkText, themeStyles.bodyText]}>{copy.themeLabel}</Text>
@@ -318,12 +325,12 @@ export default function Profil() {
               <Switch
                 value={theme === 'dark'}
                 onValueChange={val => setTheme(val ? 'dark' : 'light')}
-                thumbColor={theme === 'dark' ? COLORS.violet : '#f4f4f5'}
-                trackColor={{ false: '#d1d5db', true: COLORS.violet + '80' }}
+                thumbColor={theme === 'dark' ? colors.accent : '#f4f4f5'}
+                trackColor={{ false: colors.border, true: colors.accent + '80' }}
               />
             </View>
           </View>
-          <TouchableOpacity style={styles.linkRow} activeOpacity={0.85} onPress={handleLogout}>
+          <TouchableOpacity style={[styles.linkRow, themeStyles.rowBorder]} activeOpacity={0.85} onPress={handleLogout}>
             <View style={styles.linkLeft}>
               <View style={[styles.linkIcon, { backgroundColor: '#fee2e2' }]}>
                 <Ionicons name="log-out" size={18} color="#dc2626" />
@@ -395,8 +402,9 @@ export default function Profil() {
                     alignItems: 'center',
                   }}>
                   <TextInput
-                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6 }]}
+                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text }]}
                     placeholder="••••••••"
+                    placeholderTextColor={colors.muted}
                     secureTextEntry={!showCurrentPassword}
                     value={currentPassword}
                     onChangeText={setCurrentPassword}
@@ -419,8 +427,9 @@ export default function Profil() {
                     alignItems: 'center',
                   }}>
                   <TextInput
-                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6 }]}
+                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text }]}
                     placeholder="••••••••"
+                    placeholderTextColor={colors.muted}
                     secureTextEntry={!showNewPassword}
                     value={newPassword}
                     onChangeText={setNewPassword}
@@ -443,8 +452,9 @@ export default function Profil() {
                     alignItems: 'center',
                   }}>
                   <TextInput
-                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6 }]}
+                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text }]}
                     placeholder="••••••••"
+                    placeholderTextColor={colors.muted}
                     secureTextEntry={!showConfirmPassword}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}

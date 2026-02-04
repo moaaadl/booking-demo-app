@@ -15,6 +15,7 @@ import { Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
 import axios from 'axios';
 import { BASE_URL } from 'env';
 import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Register() {
   const router = useRouter();
@@ -57,8 +58,13 @@ export default function Register() {
         }
       );
 
+      const token = response.data?.access_token;
+      if (token) {
+        await AsyncStorage.setItem('token', token);
+      }
+
       Alert.alert('Succès', 'Bienvenue chez Bellacure !');
-      console.log('Token:', response.data.access_token);
+      router.replace('/(tabs)/home');
     } catch (err: any) {
       if (err.response && err.response.data) {
         const serverErrors = err.response.data.errors as Record<string, string[]> | undefined;

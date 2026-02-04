@@ -1,9 +1,20 @@
 import { View, Text } from 'react-native';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function HomeScreen() {
+  const { colors } = useTheme();
+
   return (
-    <View className="flex-1 items-center justify-center bg-white">
-      <Text className="text-xl font-bold text-slate-800">Accueil</Text>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: colors.background,
+      }}>
+      <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
+        Accueil
+      </Text>
     </View>
   );
 }

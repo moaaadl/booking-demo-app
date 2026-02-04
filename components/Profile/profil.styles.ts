@@ -19,7 +19,7 @@ export const styles = StyleSheet.create({
   },
   container: {
     paddingHorizontal: 16,
-    paddingTop: Platform.OS === 'ios' ? 14 : 10,
+    paddingTop: Platform.OS === 'ios' ? 28 : 24,
     paddingBottom: 32,
     backgroundColor: COLORS.surface,
     gap: 14,
