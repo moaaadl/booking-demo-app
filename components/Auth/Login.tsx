@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import axios from 'axios';
-import { BASE_URL } from 'env';
+import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -65,6 +65,7 @@ export default function Login() {
       const token = response.data?.token;
       if (token) {
         await AsyncStorage.setItem('token', token);
+
         Alert.alert('Succès', 'Connexion réussie!');
         router.replace('/(tabs)/home');
       } else {
