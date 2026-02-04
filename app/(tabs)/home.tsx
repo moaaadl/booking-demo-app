@@ -1,3 +1,4 @@
+
 import { View, Text, Image, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
 import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -48,15 +49,14 @@ export default function HomeScreen() {
       <StatusBar barStyle="dark-content" />
       
       {/* Top App Bar */}
-      <View className="px-6 py-4 flex-row items-center justify-between bg-background-light/90 dark:bg-background-dark/90 sticky top-0 z-50">
+      <View className="px-6 py-4 flex-row items-center justify-end bg-background-light/90 dark:bg-background-dark/90 sticky top-0 z-50">
         
-
         {/* Notification Bell */}
         <TouchableOpacity 
           onPress={() => setIsNotificationsVisible(true)}
-          className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-card-dark shadow-sm">
-          <Bell size={24} className="text-text-main-light dark:text-text-main-dark" color="#160e1b" />
-          <View className="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-secondary ring-2 ring-white dark:ring-card-dark" />
+          className="relative flex h-14 w-14 items-center justify-center rounded-full bg-white dark:bg-card-dark shadow-sm">
+          <Bell size={30} className="text-text-main-light dark:text-text-main-dark" color="#160e1b" />
+          <View className="absolute top-3 right-4 h-3 w-3 rounded-full bg-secondary ring-2 ring-white dark:ring-card-dark" />
         </TouchableOpacity>
       </View>
       

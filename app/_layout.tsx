@@ -1,11 +1,16 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LanguageProvider } from '../contexts/LanguageContext';
+import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
+
 import '../global.css';
 
-export default function RootLayout() {
+function LayoutWithStatusBar() {
+  const { isDark } = useTheme();
+
   return (
-    <SafeAreaProvider>
+    <>
       <Stack
         screenOptions={{
           headerShown: false,
@@ -15,7 +20,19 @@ export default function RootLayout() {
         <Stack.Screen name="reset" />
         <Stack.Screen name="(tabs)" />
       </Stack>
-      <StatusBar style="dark" />
-    </SafeAreaProvider>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+    </>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <ThemeProvider>
+      <LanguageProvider>
+        <SafeAreaProvider>
+          <LayoutWithStatusBar />
+        </SafeAreaProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
