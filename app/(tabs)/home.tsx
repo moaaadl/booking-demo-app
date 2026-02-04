@@ -1,3 +1,4 @@
+
 import { View, Text, Image, ScrollView, TouchableOpacity, StatusBar } from 'react-native';
 import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';

@@ -58,7 +58,6 @@ export default function Register() {
         }
       );
 
-      Alert.alert('Succès', 'Bienvenue chez Bellacure !');
       console.log('Token:', response.data.access_token);
       await AsyncStorage.setItem('userToken', response.data.access_token);
       if (response.data.user && response.data.user.first_name) {
