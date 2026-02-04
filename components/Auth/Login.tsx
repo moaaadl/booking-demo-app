@@ -10,8 +10,8 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  SafeAreaView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import axios from 'axios';
 import { BASE_URL } from 'env';
