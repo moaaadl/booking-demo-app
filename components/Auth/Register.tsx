@@ -33,7 +33,8 @@ export default function Register() {
   // --- Logic ---
   const isPhoneValid = /^[67]\d{8}$/.test(telephone);
   const isPasswordValid = password.length >= 6 && /[A-Z]/.test(password) && /[0-9]/.test(password);
-  const isConfirmValid = isPasswordValid && confirmPassword === password && confirmPassword !== '';
+  const passwordsMatch = confirmPassword === password && confirmPassword !== '';
+  const isConfirmValid = isPasswordValid && passwordsMatch;
   const isFormValid = nom && prenom && isPhoneValid && isPasswordValid && isConfirmValid;
 
   const handleRegister = async () => {
@@ -43,9 +44,8 @@ export default function Register() {
       const response = await axios.post(
         `${BASE_URL}/api/register`,
         {
-          // MATCHING YOUR LARAVEL CONTROLLER KEYS:
-          first_name: prenom, // prenom -> first_name
-          last_name: nom, // nom -> last_name
+          first_name: prenom, 
+          last_name: nom, 
           telephone: telephone,
           password: password,
         },
@@ -186,7 +186,7 @@ export default function Register() {
                 className={`flex-row items-center rounded-xl border-2 bg-white px-4 ${
                   isConfirmValid
                     ? 'border-[#86be3f]'
-                    : confirmPassword.length > 0
+                    : confirmPassword.length > 0 && !passwordsMatch
                       ? 'border-red-400'
                       : 'border-slate-100'
                 }`}>
