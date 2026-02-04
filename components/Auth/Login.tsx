@@ -10,8 +10,8 @@ import {
   ActivityIndicator,
   Alert,
   Image,
-  SafeAreaView,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import axios from 'axios';
 import { BASE_URL } from 'env';
@@ -22,8 +22,8 @@ export default function Login() {
   const scrollViewRef = useRef<ScrollView>(null);
 
   // Form state
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('701020304');
+  const [password, setPassword] = useState('Moaad1');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -63,7 +63,7 @@ export default function Login() {
 
       if (response.data.message) {
         Alert.alert('Succès', 'Connexion réussie!');
-        // router.push('/home');
+        router.replace('/(tabs)/home');
       }
     } catch (err: any) {
       if (err.response && err.response.data) {
