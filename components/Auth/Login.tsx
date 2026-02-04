@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -8,47 +8,32 @@ import {
   Platform,
   ScrollView,
   ActivityIndicator,
-  Animated,
   Alert,
   Image,
+  SafeAreaView,
 } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
+import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import axios from 'axios';
 import { BASE_URL } from 'env';
+import { useRouter } from 'expo-router';
 
 export default function Login() {
+  const router = useRouter();
+  const scrollViewRef = useRef<ScrollView>(null);
+
   // Form state
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Validation state
-  const [phoneError, setPhoneError] = useState<string | null>(null);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
+  // Focus state
+  const [isPhoneFocused, setIsPhoneFocused] = useState(false);
+  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+
+  // Loading state
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Animation values
-  const [fadeAnim] = useState(new Animated.Value(0));
-  const [slideAnim] = useState(new Animated.Value(30));
-
-  // Start entrance animations on mount
-  React.useEffect(() => {
-    Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 600,
-        useNativeDriver: true,
-      }),
-      Animated.timing(slideAnim, {
-        toValue: 0,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, []);
 
   // Clear API errors when user types
   React.useEffect(() => {
@@ -57,66 +42,39 @@ export default function Login() {
     }
   }, [phone, password]);
 
-  const handlePhoneChange = (text: string) => {
-    setPhone(text);
-    if (phoneError) setPhoneError(null);
-  };
-
-  const handlePasswordChange = (text: string) => {
-    setPassword(text);
-    if (passwordError) setPasswordError(null);
-  };
-
-  const validateForm = (): boolean => {
-    let isValid = true;
-
-    if (!phone || phone.trim() === '') {
-      setPhoneError('Le numéro de téléphone est requis');
-      isValid = false;
-    }
-
-    if (!password || password.trim() === '') {
-      setPasswordError('Le mot de passe est requis');
-      isValid = false;
-    }
-
-    return isValid;
-  };
-
   const handleLogin = async () => {
-    if (!validateForm()) {
-      return;
-    }
-
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await axios.post(`${BASE_URL}/api/login`, {
-        telephone: phone,
-        password: password,
-      });
+      const response = await axios.post(
+        `${BASE_URL}/api/login`,
+        {
+          telephone: `0${phone}`,
+          password: password,
+        },
+        {
+          headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+        }
+      );
 
       if (response.data.message) {
         Alert.alert('Succès', 'Connexion réussie!');
-        // navigation.navigate('Home');
+        // router.push('/home');
       }
     } catch (err: any) {
-      if (err.response) {
-        const data = err.response.data;
-        const errorMsg = data.message || 'Une erreur est survenue.';
+      if (err.response && err.response.data) {
+        const serverErrors = err.response.data.errors as Record<string, string[]> | undefined;
+        const message = serverErrors
+          ? Object.values(serverErrors)[0][0]
+          : err.response.data.message || 'Erreur inconnue';
 
-        if (data.errors && data.errors.telephone) {
-          setError(data.errors.telephone[0]);
-        } else if (data.errors && data.errors.password) {
-          setError(data.errors.password[0]);
-        } else {
-          setError(errorMsg);
-        }
-      } else if (err.request) {
-        setError('Impossible de contacter le serveur. Veuillez vérifier votre connexion.');
+        setError(message);
       } else {
-        setError('Une erreur inconnue est survenue.');
+        setError('Serveur injoignable. Vérifiez votre connexion.');
       }
     } finally {
       setIsLoading(false);
@@ -124,167 +82,154 @@ export default function Login() {
   };
 
   const handleForgotPassword = () => {
-    Alert.alert(
-      'Mot de passe oublié',
-      'Un lien de réinitialisation sera envoyé à votre numéro de téléphone.',
-      [{ text: 'OK' }]
-    );
+    router.push('/reset');
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      className="flex-1 bg-white">
-      <StatusBar style="dark" />
-      <ScrollView
-        contentContainerClassName="flex-grow"
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        <Animated.View
-          className="flex-1 px-6 pb-8 pt-16"
-          style={{
-            opacity: fadeAnim,
-            transform: [{ translateY: slideAnim }],
-          }}>
-          <View className="mb-4 items-center">
-            <View className="mb-6">
-              <Image
-                source={require('../../assets/logo-bellacure.png')}
-                style={{ width: 360, height: 160 }}
-                resizeMode="contain"
-              />
-            </View>
+    <SafeAreaView className="flex-1 bg-white">
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+        className="flex-1">
+        <ScrollView
+          ref={scrollViewRef}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          className="px-6 py-4">
+          {/* Logo */}
+          <View className="items-center">
+            <Image
+              source={require('../../assets/logo-bellacure.png')}
+              resizeMode="contain"
+              style={{
+                height: 160,
+                width: 300,
+              }}
+            />
           </View>
 
-          <View className="mb-6">
-            <Text className="mb-2 text-center text-2xl font-bold text-gray-800">Bienvenue !</Text>
-            <Text className="text-center text-base text-gray-600">
-              Veuillez vous connecter pour accéder à votre espace Bellacure
+          {/* Header */}
+          <View className="items-center">
+            <Text className="text-2xl font-extrabold text-slate-800">Bienvenue !</Text>
+            <Text className="mt-1 text-center text-sm font-medium text-[#86be3f]">
+              Connectez-vous pour accéder à votre espace
             </Text>
           </View>
 
-          {error && (
-            <View className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
-              <View className="flex-row items-center">
-                <Ionicons name="alert-circle" size={20} color="#ef4444" />
-                <Text className="ml-2 flex-1 text-red-700">{error}</Text>
+          {/* Form */}
+          <View className="gap-y-3">
+            {/* Error Message */}
+            {error && (
+              <View className="rounded-xl border-2 border-red-200 bg-red-50 px-4 py-3">
+                <Text className="text-center text-sm font-medium text-red-600">{error}</Text>
+              </View>
+            )}
+
+            {/* Phone Input */}
+            <View>
+              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Téléphone</Text>
+              <View
+                className={`flex-row items-center overflow-hidden rounded-xl border-2 bg-white ${
+                  isPhoneFocused ? 'border-[#86be3f]' : 'border-slate-100'
+                }`}>
+                <View className="border-r border-slate-100 bg-slate-50 px-3 py-3">
+                  <Text className="font-bold text-[#459d77]">+212</Text>
+                </View>
+                <TextInput
+                  className="flex-1 px-4 py-3 text-slate-900"
+                  placeholder="6 00 00 00 00"
+                  placeholderTextColor="#9ca3af"
+                  keyboardType="phone-pad"
+                  maxLength={9}
+                  value={phone}
+                  onChangeText={setPhone}
+                  editable={!isLoading}
+                  onFocus={() => setIsPhoneFocused(true)}
+                  onBlur={() => setIsPhoneFocused(false)}
+                />
               </View>
             </View>
-          )}
 
-          <View className="mb-5">
-            <Text className="text-primary-600 mb-2 text-base font-semibold">
-              Téléphone <Text className="text-red-500">(*)</Text>
-            </Text>
-            <View
-              className={`flex-row items-center border bg-gray-50 ${
-                phoneError ? 'border-red-400' : 'border-gray-200'
-              } rounded-xl px-4 py-3`}>
-              <Ionicons
-                name="call-outline"
-                size={20}
-                color={phoneError ? '#ef4444' : '#8b5cf6'}
-                style={{ marginRight: 10 }}
-              />
-              <TextInput
-                className="flex-1 text-base text-gray-800"
-                placeholder="Entrez votre numéro de téléphone"
-                placeholderTextColor="#9ca3af"
-                value={phone}
-                onChangeText={handlePhoneChange}
-                keyboardType="phone-pad"
-                autoCapitalize="none"
-                editable={!isLoading}
-              />
-            </View>
-            {phoneError && <Text className="ml-1 mt-1 text-sm text-red-500">{phoneError}</Text>}
-          </View>
-
-          <View className="mb-4">
-            <Text className="text-primary-600 mb-2 text-base font-semibold">
-              Mot De Passe <Text className="text-red-500">(*)</Text>
-            </Text>
-            <View
-              className={`flex-row items-center border bg-gray-50 ${
-                passwordError ? 'border-red-400' : 'border-gray-200'
-              } rounded-xl px-4 py-3`}>
-              <Ionicons
-                name="lock-closed-outline"
-                size={20}
-                color={passwordError ? '#ef4444' : '#8b5cf6'}
-                style={{ marginRight: 10 }}
-              />
-              <TextInput
-                className="flex-1 text-base text-gray-800"
-                placeholder="Entrez votre mot de passe"
-                placeholderTextColor="#9ca3af"
-                value={password}
-                onChangeText={handlePasswordChange}
-                secureTextEntry={!showPassword}
-                autoCapitalize="none"
-                editable={!isLoading}
-              />
-              <TouchableOpacity
-                onPress={() => setShowPassword(!showPassword)}
-                disabled={isLoading}
-                className="ml-2">
-                <Ionicons
-                  name={showPassword ? 'eye-outline' : 'eye-off-outline'}
-                  size={22}
-                  color="#9ca3af"
+            {/* Password Input */}
+            <View>
+              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Mot de passe</Text>
+              <View
+                className={`flex-row items-center rounded-xl border-2 bg-white px-4 ${
+                  isPasswordFocused ? 'border-[#86be3f]' : 'border-slate-100'
+                }`}>
+                <Lock size={20} color="#94a3b8" style={{ marginRight: 10 }} />
+                <TextInput
+                  className="flex-1 py-3 text-slate-900"
+                  placeholder="••••••••"
+                  placeholderTextColor="#9ca3af"
+                  secureTextEntry={!showPassword}
+                  value={password}
+                  onChangeText={setPassword}
+                  editable={!isLoading}
+                  onFocus={() => {
+                    setIsPasswordFocused(true);
+                    scrollViewRef.current?.scrollToEnd({ animated: true });
+                  }}
+                  onBlur={() => setIsPasswordFocused(false)}
                 />
+                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                  {showPassword ? (
+                    <EyeOff size={20} color="#94a3b8" />
+                  ) : (
+                    <Eye size={20} color="#94a3b8" />
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Remember Me & Forgot Password */}
+            <View className="flex-row items-center justify-between py-2">
+              <TouchableOpacity
+                className="flex-row items-center"
+                onPress={() => setRememberMe(!rememberMe)}
+                disabled={isLoading}
+                activeOpacity={0.7}>
+                <View
+                  className={`mr-2 h-5 w-5 items-center justify-center rounded-md border-2 ${
+                    rememberMe ? 'border-[#86be3f] bg-[#86be3f]' : 'border-slate-300 bg-white'
+                  }`}>
+                  {rememberMe && <Text className="text-xs text-white">✓</Text>}
+                </View>
+                <Text className="text-sm text-slate-600">Se souvenir de moi</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={handleForgotPassword}
+                disabled={isLoading}
+                activeOpacity={0.7}>
+                <Text className="text-sm font-bold text-[#9322e2]">Mot de passe oublié ?</Text>
               </TouchableOpacity>
             </View>
-            {passwordError && (
-              <Text className="ml-1 mt-1 text-sm text-red-500">{passwordError}</Text>
-            )}
-          </View>
 
-          <View className="mb-8 flex-row items-center justify-between">
+            {/* Login Button */}
             <TouchableOpacity
-              className="flex-row items-center"
-              onPress={() => setRememberMe(!rememberMe)}
+              onPress={handleLogin}
               disabled={isLoading}
-              activeOpacity={0.7}>
-              <View
-                className={`mr-3 h-6 w-6 items-center justify-center rounded-md border-2 ${
-                  rememberMe ? 'bg-primary-500 border-primary-500' : 'border-gray-300 bg-white'
-                }`}>
-                {rememberMe && <Ionicons name="checkmark" size={16} color="white" />}
-              </View>
-              <Text className="text-base text-gray-800">Se souvenir de moi</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={handleForgotPassword}
-              disabled={isLoading}
-              activeOpacity={0.7}>
-              <Text className="text-accent-600 text-sm font-medium">Mot de passe oublié ?</Text>
+              activeOpacity={0.9}
+              className="mt-2 w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-4 shadow-[#9322e2]/40 active:opacity-90">
+              {isLoading ? (
+                <ActivityIndicator color="white" size="small" />
+              ) : (
+                <Text className="text-center text-lg font-bold text-white">Se connecter</Text>
+              )}
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            className={`items-center rounded-xl py-4 shadow-lg ${
-              isLoading ? 'bg-accent-400' : 'bg-accent-500'
-            }`}
-            onPress={handleLogin}
-            disabled={isLoading}
-            activeOpacity={0.8}>
-            {isLoading ? (
-              <ActivityIndicator color="white" size="small" />
-            ) : (
-              <Text className="text-lg font-bold text-white">S'identifier</Text>
-            )}
-          </TouchableOpacity>
-
-          <View className="min-h-[20px] flex-1" />
-
-          <View className="mt-6 flex-row items-center justify-center">
-            <Text className="text-base text-gray-600">Vous n'avez déjà pas un compte ? </Text>
-            <Text className="text-accent-600 text-base font-semibold">S'inscrire</Text>
+          {/* Footer - Sign Up Link */}
+          <View className="flex-row items-center justify-center pb-2 pt-4">
+            <Text className="text-base text-slate-500">Pas encore de compte ? </Text>
+            <TouchableOpacity onPress={() => router.push('/register')}>
+              <Text className="text-base font-bold text-[#9322e2]">S'inscrire</Text>
+            </TouchableOpacity>
           </View>
-        </Animated.View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

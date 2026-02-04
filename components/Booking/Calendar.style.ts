@@ -1,8 +1,7 @@
 import { StyleSheet, Dimensions } from 'react-native';
 
 const { width } = Dimensions.get('window');
-// Calculate roughly 1/7th of the screen width for calendar cells
-const CELL_WIDTH = (width - 32) / 7; // 32 is roughly padding horizontal (16 * 2)
+const CELL_WIDTH = (width - 32) / 7;
 
 export const COLORS = {
   primary: "#9d28e6",
@@ -25,6 +24,7 @@ export const COLORS = {
 export const getStyles = (isDark: boolean) => StyleSheet.create({
   container: {
     flex: 1,
+    paddingTop: 30,
     backgroundColor: isDark ? COLORS.backgroundDark : COLORS.backgroundLight,
   },
   header: {
@@ -34,7 +34,6 @@ export const getStyles = (isDark: boolean) => StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     backgroundColor: isDark ? COLORS.backgroundDark : COLORS.surfaceLight,
-    // Sticky behavior is handled by placement in view hierarchy, but visual style is here
     zIndex: 10,
   },
   headerTitle: {
@@ -50,7 +49,6 @@ export const getStyles = (isDark: boolean) => StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    // Hover effects not applicable in same way on mobile touch, relying on TouchableOpacity activeOpacity
     backgroundColor: 'transparent',
   },
   iconButtonBg: {
@@ -58,12 +56,18 @@ export const getStyles = (isDark: boolean) => StyleSheet.create({
   },
   contentContainer: {
     flex: 1,
-    paddingBottom: 128, // Space for bottom CTA
+    paddingBottom: 128,
   },
   calendarSection: {
     backgroundColor: isDark ? COLORS.surfaceDark : COLORS.surfaceLight,
-    borderBottomLeftRadius: 24, // simplified xl
+    borderBottomLeftRadius: 24,
     borderBottomRightRadius: 24,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: 24,
+    marginHorizontal: 5,
+    paddingTop: 16,
+    marginTop: 80,
     marginBottom: 16,
     paddingBottom: 24,
     shadowColor: "#000",
@@ -198,9 +202,8 @@ export const getStyles = (isDark: boolean) => StyleSheet.create({
   },
   timeChipsContainer: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 12,
-    marginBottom: 24,
+    paddingRight: 24,
   },
   timeChip: {
     paddingHorizontal: 20,
@@ -243,7 +246,7 @@ export const getStyles = (isDark: boolean) => StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: isDark ? COLORS.gray800 : COLORS.gray100,
     padding: 16,
-    paddingBottom: 32, // Safe area
+    paddingBottom: 32,
   },
   bottomBarInfo: {
     flexDirection: 'row',
@@ -280,5 +283,66 @@ export const getStyles = (isDark: boolean) => StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: 'bold',
+  },
+  helperText: {
+    marginTop: 50,
+    textAlign: 'center',
+    fontSize: 14,
+    color: isDark ? COLORS.gray400 : COLORS.gray500,
+    fontStyle: 'italic',
+    paddingHorizontal: 20,
+  },
+  inputContainer: {
+    marginBottom: 5,
+  },
+  inputLabel: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: isDark ? COLORS.gray400 : COLORS.gray500,
+    marginBottom: 8,
+  },
+  textInput: {
+    backgroundColor: isDark ? COLORS.gray800 : COLORS.gray50,
+    borderWidth: 1,
+    borderColor: isDark ? COLORS.gray700 : COLORS.gray200,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: isDark ? COLORS.textLight : COLORS.textDark,
+  },
+  phoneInputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: isDark ? COLORS.gray800 : COLORS.gray50,
+    borderWidth: 1,
+    borderColor: isDark ? COLORS.gray700 : COLORS.gray200,
+    borderRadius: 12,
+    overflow: 'hidden',
+  },
+  countryCodeContainer: {
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderRightWidth: 1,
+    borderRightColor: isDark ? COLORS.gray700 : COLORS.gray200,
+    backgroundColor: isDark ? COLORS.gray800 : '#f8fafc',
+  },
+  countryCodeText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#459d77',
+  },
+  phoneTextInput: {
+    flex: 1,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    fontSize: 16,
+    color: isDark ? COLORS.textLight : COLORS.textDark,
+  },
+  scrollHelperText: {
+    fontSize: 12,
+    color: isDark ? COLORS.gray400 : COLORS.gray500,
+    marginTop: 8,
+    fontStyle: 'italic',
   },
 });

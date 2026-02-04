@@ -14,13 +14,16 @@ import {
 import { Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
 import axios from 'axios';
 import { BASE_URL } from 'env';
+import { useRouter } from 'expo-router';
 
 export default function Register() {
-  const [nom, setNom] = useState('Lebouy');
-  const [prenom, setPrenom] = useState('Moaad');
-  const [telephone, setTelephone] = useState('600000000');
-  const [password, setPassword] = useState('Moaad!1');
-  const [confirmPassword, setConfirmPassword] = useState('Moaad!1');
+  const router = useRouter();
+
+  const [nom, setNom] = useState('');
+  const [prenom, setPrenom] = useState('');
+  const [telephone, setTelephone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -229,8 +232,8 @@ export default function Register() {
 
           <View className="flex-row items-center justify-center pb-2 pt-4">
             <Text className="text-base text-slate-500">Déjà un compte ? </Text>
-            <TouchableOpacity>
-              <Text className="text-base font-bold text-[#9322e2] underline">Se connecter</Text>
+            <TouchableOpacity onPress={() => router.replace('/')}>
+              <Text className="text-base font-bold text-[#9322e2]">Se connecter</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
