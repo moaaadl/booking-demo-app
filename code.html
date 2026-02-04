@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Bellacure Dashboard</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Theme Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#9d28e6",
+                        "secondary": "#8CC63F",
+                        "background-light": "#f7f6f8",
+                        "background-dark": "#1b1121",
+                        "card-light": "#ffffff",
+                        "card-dark": "#2d2433",
+                        "text-main-light": "#160e1b",
+                        "text-main-dark": "#f5f3f7",
+                        "text-sub-light": "#7b4e97",
+                        "text-sub-dark": "#d1bfe0",
+                    },
+                    fontFamily: {
+                        "display": ["Manrope", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "1rem", 
+                        "lg": "1.5rem", 
+                        "xl": "2rem", 
+                        "2xl": "2.5rem",
+                        "full": "9999px"
+                    },
+                    boxShadow: {
+                        "soft": "0 4px 20px -2px rgba(157, 40, 230, 0.08)",
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar hiding */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display min-h-screen flex flex-col antialiased transition-colors duration-200">
+<!-- Top App Bar -->
+<header class="sticky top-0 z-50 bg-background-light/90 dark:bg-background-dark/90 backdrop-blur-md px-6 py-4 flex items-center justify-between">
+<!-- Avatar -->
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-cover bg-center border-2 border-primary/20" data-alt="Portrait of a smiling woman user avatar" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDd3J8s5NomTViGMotbf6HhQfXbltjzQoKjt0wKXrO8UEfutOOQd3b6ej-BeMSlcB8ho7QxxXq1K_JFB9qijIhtx-IVz-LLFMLnK9QAt-KbxW5m41BprR0E0eqJaZyVLFUf8-v-pyKcMiKCzjfj2pWURkvnSvG-8hrXJGM_SwQIzjm0Rm2dNKR0TpEMgro0zUzD4Qeql3JmDD4k9ah2qXvF3sZwpom4hcqzDQVNfoqnP6SclpueT-DaRIip6C9xU6d932Qr2adHD_4h');">
+</div>
+</div>
+<!-- Notification Bell -->
+<button class="relative flex h-10 w-10 items-center justify-center rounded-full bg-white dark:bg-card-dark shadow-sm text-text-main-light dark:text-text-main-dark hover:bg-gray-50 dark:hover:bg-[#3d3245] transition-colors">
+<span class="material-symbols-outlined text-[24px]">notifications</span>
+<span class="absolute top-2 right-2.5 h-2 w-2 rounded-full bg-secondary ring-2 ring-white dark:ring-card-dark"></span>
+</button>
+</header>
+<!-- Main Content Scroll Area -->
+<main class="flex-1 px-6 pb-24 overflow-y-auto w-full max-w-lg mx-auto">
+<!-- Greeting Section -->
+<div class="mt-4 mb-8">
+<h1 class="text-text-main-light dark:text-text-main-dark text-3xl font-extrabold leading-tight tracking-tight">
+                Welcome, Kawtar!
+            </h1>
+<p class="text-text-sub-light dark:text-text-sub-dark text-base font-medium mt-1">
+                Ready for your self-care journey?
+            </p>
+</div>
+<!-- Vertical Cards Stack -->
+<div class="flex flex-col gap-6">
+<!-- Card 1: Book a Session -->
+<article class="group relative flex flex-col overflow-hidden rounded-xl bg-card-light dark:bg-card-dark shadow-soft transition-transform hover:scale-[1.01] active:scale-[0.99]">
+<div class="relative h-48 w-full overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent z-10"></div>
+<div class="h-full w-full bg-cover bg-center transition-transform duration-700 group-hover:scale-105" data-alt="Serene spa room with massage table and soft lighting" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBphq2w-WzvsIv5udXSJQZVDn-SvrFR4Ds8_30fEKaptDng0d4rZUKra9unk-rUG8p2IxrnnmxhJEZsSnB-zquysCal01OAz-GaxzrilU2nF9FneXt8944Sol4fBxiM2bdeikNqlbqx52fy80BuII_vhs0taZ-D5B3X3_OXSWN58OUQTi6wjqUtB68XqUpTDzBqsqFNAntDthaa0SkOZ1mqPLYG5EC4Rtf_B3tBpdTvKjUFjTBaY8NGh1WK-DIM-TrrvJvfz0mehIw1');">
+</div>
+<div class="absolute top-4 right-4 z-20">
+<span class="inline-flex items-center rounded-full bg-white/90 dark:bg-black/60 px-3 py-1 text-xs font-bold text-primary backdrop-blur-sm">
+                            Popular
+                        </span>
+</div>
+</div>
+<div class="flex flex-col p-5">
+<div class="flex items-start justify-between">
+<div>
+<h3 class="text-xl font-bold text-text-main-light dark:text-text-main-dark">Book a Session</h3>
+<p class="mt-1 text-sm text-text-sub-light dark:text-text-sub-dark">Explore our premium treatments and find your peace.</p>
+</div>
+</div>
+<div class="mt-6 flex items-center justify-between gap-4">
+<!-- Quick tags (Optional visual flair) -->
+<div class="flex -space-x-2 overflow-hidden">
+<div class="h-8 w-8 rounded-full border-2 border-white dark:border-card-dark bg-gray-100 dark:bg-gray-700 bg-cover" data-alt="Massage stone texture" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBAHr149Ed6pdlHI2L7g3g3GlGNJO10LpOmHVFFA7r7VVLkRKN54VZK0NwX5Vq2wgyLpB2SoZqgwch8ABCegzo94eWUOEqH5I4nKORQnQz-_arRycOxeu2CCKlCXU6IM6BvYN02zAnxjmCRk4sisP3PRusm9wM91WevvT-_lhD7IhgjlBRbbPZ1iTfTd7Tm-OLEXTTrUbeBM15JIad4H7wldgyvVTOv_xxOHwE2XRwi9ykHD7unmjrkqpdMKXU91tT430sz5llYNPYm')"></div>
+<div class="h-8 w-8 rounded-full border-2 border-white dark:border-card-dark bg-gray-100 dark:bg-gray-700 bg-cover" data-alt="Essential oils bottles" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBFdVUSajCIh6mmklNtiC8js8semyuBLuEIZnd5HMsLaNsaNcgroiaP6vBo6S4PWeZPHj-MCvpMrfRARd1XZWT7VKC0vCvpTjIZkMwLDUDwhp8aqCVzyM7AzJHDc0xqo2VE9Ke-LH5CjC_qZqGOELGOs71EvCw0tDL1xOgmHQEznzWwNs0wjfty9AjT-nwKv-XPvr4gPhWFWQeJ_dQn7OeNO2t9N2cQUHuU5mZBIC8B-sChYOmgFDKGbsRZ4YzL99jF0vh7-dgUiy1r')"></div>
+<div class="h-8 w-8 rounded-full border-2 border-white dark:border-card-dark bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-[10px] font-bold text-text-sub-light dark:text-text-sub-dark">+5</div>
+</div>
+<button class="flex h-10 flex-1 max-w-[160px] cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-sm font-bold text-white shadow-lg shadow-primary/30 transition-colors hover:bg-primary/90">
+                            Find a Service
+                        </button>
+</div>
+</div>
+</article>
+<!-- Card 2: Next Reservation -->
+<article class="relative flex flex-col overflow-hidden rounded-xl bg-card-light dark:bg-card-dark shadow-soft">
+<!-- Status Bar Indicator -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
+<div class="flex flex-col p-5 pl-7">
+<div class="flex items-center justify-between mb-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">calendar_clock</span>
+<span class="text-xs font-bold uppercase tracking-wider text-primary">Upcoming</span>
+</div>
+<span class="inline-flex items-center gap-1 rounded-full bg-[#8CC63F]/10 px-2.5 py-0.5 text-xs font-bold text-[#8CC63F]">
+<span class="h-1.5 w-1.5 rounded-full bg-[#8CC63F]"></span>
+                            Confirmed
+                        </span>
+</div>
+<div class="flex gap-4">
+<div class="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+<div class="h-full w-full bg-cover bg-center" data-alt="Close up of massage hands" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAqxR2R5GFhrBa4DHPrqin9WYwPsqsWk4H3SkTmDF_clyn5D3guDxKdkRZ35ecBlPgPDmJp9cRr2mfL6EQIR10RBNwXCEDs4aiRM9VwfN1oXH1UBjavGDdFkBFUZ-2kmL4GbEmXFWSX7cDJK68w6pGwpVp25PkpelKvpItLOaCvb39MKK8-mDOel194If7X8Mfl4T8DqcdReLKrW7cZtJt3GvRs-u2fCYkA40_pO0Qt3qefYeq6TcW-ubKmQI_fd4TMv5-70QIyWuAV');">
+</div>
+</div>
+<div class="flex flex-col justify-center">
+<h3 class="text-lg font-bold text-text-main-light dark:text-text-main-dark">Swedish Massage</h3>
+<div class="mt-1 flex flex-col gap-0.5 text-sm font-medium text-text-sub-light dark:text-text-sub-dark">
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">event</span>
+                                    Tomorrow
+                                </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+                                    10:00 AM - 11:00 AM
+                                </span>
+</div>
+</div>
+</div>
+<div class="mt-5 border-t border-gray-100 dark:border-gray-800 pt-4 flex justify-end">
+<button class="flex h-9 items-center justify-center rounded-full border border-primary/20 bg-primary/5 dark:bg-primary/10 px-5 text-sm font-bold text-primary transition-colors hover:bg-primary/10 dark:hover:bg-primary/20">
+                            View Details
+                        </button>
+</div>
+</div>
+</article>
+</div>
+</main>
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 z-50 border-t border-gray-200/50 dark:border-gray-800 bg-white/90 dark:bg-background-dark/95 backdrop-blur-lg pb-safe">
+<div class="mx-auto flex h-16 max-w-lg items-center justify-around px-2">
+<!-- Home (Active) -->
+<button class="group flex flex-col items-center justify-center gap-1 p-2 text-primary">
+<span class="material-symbols-outlined filled text-[26px]">spa</span>
+<span class="text-[10px] font-bold">Home</span>
+</button>
+<!-- Explore -->
+<button class="group flex flex-col items-center justify-center gap-1 p-2 text-gray-400 hover:text-primary dark:text-gray-500 dark:hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[26px]">search</span>
+<span class="text-[10px] font-medium">Explore</span>
+</button>
+<!-- Bookings -->
+<button class="group flex flex-col items-center justify-center gap-1 p-2 text-gray-400 hover:text-primary dark:text-gray-500 dark:hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[26px]">calendar_month</span>
+<span class="text-[10px] font-medium">Bookings</span>
+</button>
+<!-- Profile -->
+<button class="group flex flex-col items-center justify-center gap-1 p-2 text-gray-400 hover:text-primary dark:text-gray-500 dark:hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[26px]">person</span>
+<span class="text-[10px] font-medium">Profile</span>
+</button>
+</div>
+<!-- Safe area spacer for iOS home indicator -->
+<div class="h-5 w-full"></div>
+</nav>
+<!-- Dark Mode Toggle (For demo purposes) -->
+<div class="fixed bottom-24 right-4 z-50">
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-gray-800 text-white shadow-lg dark:bg-white dark:text-gray-900 transition-transform hover:scale-110" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-symbols-outlined dark:hidden">dark_mode</span>
+<span class="material-symbols-outlined hidden dark:block">light_mode</span>
+</button>
+</div>
+</body></html>
