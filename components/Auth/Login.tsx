@@ -62,14 +62,13 @@ export default function Login() {
         }
       );
 
-      const token = response.data?.token;
-      if (token) {
-        await AsyncStorage.setItem('token', token);
-
+      if (response.data.message) {
+        await AsyncStorage.setItem('userToken', response.data.token);
+        if (response.data.user && response.data.user.first_name) {
+          await AsyncStorage.setItem('userName', response.data.user.first_name);
+        }
         Alert.alert('Succès', 'Connexion réussie!');
         router.replace('/(tabs)/home');
-      } else {
-        setError('Réponse du serveur invalide: jeton manquant.');
       }
     } catch (err: any) {
       if (err.response && err.response.data) {

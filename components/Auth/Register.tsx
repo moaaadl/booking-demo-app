@@ -58,12 +58,11 @@ export default function Register() {
         }
       );
 
-      const token = response.data?.access_token;
-      if (token) {
-        await AsyncStorage.setItem('token', token);
+      console.log('Token:', response.data.access_token);
+      await AsyncStorage.setItem('userToken', response.data.access_token);
+      if (response.data.user && response.data.user.first_name) {
+         await AsyncStorage.setItem('userName', response.data.user.first_name);
       }
-
-      Alert.alert('Succès', 'Bienvenue chez Bellacure !');
       router.replace('/(tabs)/home');
     } catch (err: any) {
       if (err.response && err.response.data) {

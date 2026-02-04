@@ -96,7 +96,7 @@ export default function Profil() {
       setIsLoading(true);
       setLoadError(null);
       try {
-        const token = await AsyncStorage.getItem('token');
+        const token = await AsyncStorage.getItem('userToken');
         if (!token) {
           setLoadError(language === 'Français' ? 'Token manquant: connectez-vous.' : 'Missing token: please log in.');
           return;
@@ -155,6 +155,7 @@ export default function Profil() {
   }, [profile?.firstName, profile?.lastName]);
 
   const handleLogout = async () => {
+    await AsyncStorage.removeItem('userToken');
     await AsyncStorage.removeItem('token');
     router.replace('/');
   };
@@ -183,7 +184,7 @@ export default function Profil() {
     setChangingPassword(true);
     setChangePassError(null);
     try {
-      const token = await AsyncStorage.getItem('token');
+      const token = await AsyncStorage.getItem('userToken');
       await axios.post(
         `${BASE_URL}/api/change-password`,
         {
