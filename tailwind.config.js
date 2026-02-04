@@ -1,13 +1,23 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./App.{js,ts,tsx}', './components/**/*.{js,ts,tsx}'],
+  content: ['./App.{js,ts,tsx}', './components/**/*.{js,ts,tsx}', './app/**/*.{js,jsx,ts,tsx}'],
 
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
       colors: {
         // Bellacure brand colors based on the web design
-        primary: {
+        "primary": "#9d28e6",
+        "secondary": "#8CC63F",
+        "background-light": "#f7f6f8",
+        "background-dark": "#1b1121",
+        "card-light": "#ffffff",
+        "card-dark": "#2d2433",
+        "text-main-light": "#160e1b",
+        "text-main-dark": "#f5f3f7",
+        "text-sub-light": "#7b4e97",
+        "text-sub-dark": "#d1bfe0",
+        primary_old: {
           50: '#f5f3ff',
           100: '#ede9fe',
           200: '#ddd6fe',

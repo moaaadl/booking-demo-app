@@ -13,8 +13,9 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
 import axios from 'axios';
-import { BASE_URL } from 'env';
+import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Register() {
   const router = useRouter();
@@ -59,6 +60,11 @@ export default function Register() {
 
       Alert.alert('Succès', 'Bienvenue chez Bellacure !');
       console.log('Token:', response.data.access_token);
+      await AsyncStorage.setItem('userToken', response.data.access_token);
+      if (response.data.user && response.data.user.first_name) {
+         await AsyncStorage.setItem('userName', response.data.user.first_name);
+      }
+      router.replace('/(tabs)/home');
     } catch (err: any) {
       if (err.response && err.response.data) {
         const serverErrors = err.response.data.errors as Record<string, string[]> | undefined;
@@ -127,7 +133,8 @@ export default function Register() {
             <View>
               <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Téléphone</Text>
               <View
-                className={`flex-row items-center overflow-hidden rounded-xl border-2 bg-white ${isPhoneValid ? 'border-[#86be3f]' : 'border-slate-100'}`}>
+                className="flex-row items-center overflow-hidden rounded-xl border-2 bg-white"
+                style={{ borderColor: isPhoneValid ? '#86be3f' : '#f1f5f9' }}>
                 <View className="border-r border-slate-100 bg-slate-50 px-3 py-3">
                   <Text className="font-bold text-[#459d77]">+212</Text>
                 </View>
@@ -150,13 +157,14 @@ export default function Register() {
             <View>
               <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Mot de passe</Text>
               <View
-                className={`flex-row items-center rounded-xl border-2 bg-white px-4 ${
-                  isPasswordValid
-                    ? 'border-[#86be3f]'
+                className="flex-row items-center rounded-xl border-2 bg-white px-4"
+                style={{
+                  borderColor: isPasswordValid
+                    ? '#86be3f'
                     : password.length > 0
-                      ? 'border-red-400'
-                      : 'border-slate-100'
-                }`}>
+                    ? '#f87171'
+                    : '#f1f5f9',
+                }}>
                 <TextInput
                   className="flex-1 py-3 text-slate-900"
                   placeholder="••••••••"
@@ -183,13 +191,14 @@ export default function Register() {
                 Confirmer Mot de passe
               </Text>
               <View
-                className={`flex-row items-center rounded-xl border-2 bg-white px-4 ${
-                  isConfirmValid
-                    ? 'border-[#86be3f]'
+                className="flex-row items-center rounded-xl border-2 bg-white px-4"
+                style={{
+                  borderColor: isConfirmValid
+                    ? '#86be3f'
                     : confirmPassword.length > 0 && !passwordsMatch
-                      ? 'border-red-400'
-                      : 'border-slate-100'
-                }`}>
+                    ? '#f87171'
+                    : '#f1f5f9',
+                }}>
                 <TextInput
                   className="flex-1 py-3 text-slate-900"
                   placeholder="••••••••"
@@ -218,13 +227,11 @@ export default function Register() {
               onPress={handleRegister}
               disabled={!isFormValid}
               activeOpacity={0.9}
-              className={`mt-2 w-full flex-row items-center justify-center rounded-xl py-4 ${
-                isFormValid ? 'bg-[#9322e2] shadow-[#9322e2]/40 active:opacity-90' : 'bg-slate-200'
-              }`}>
+              className="mt-2 w-full flex-row items-center justify-center rounded-xl py-4"
+              style={{ backgroundColor: isFormValid ? '#9322e2' : '#e2e8f0' }}>
               <Text
-                className={`text-center text-lg font-bold ${
-                  isFormValid ? 'text-white' : 'text-slate-400'
-                }`}>
+                className="text-center text-lg font-bold"
+                style={{ color: isFormValid ? 'white' : '#94a3b8' }}>
                 S'inscrire
               </Text>
             </TouchableOpacity>
