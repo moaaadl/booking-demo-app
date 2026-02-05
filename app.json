@@ -2,6 +2,7 @@
   "expo": {
     "name": "calendar-front-mobile-app",
     "slug": "calendar-front-mobile-app",
+    "scheme": "bellacure",
     "version": "1.0.0",
     "web": {
       "favicon": "./assets/favicon.png"

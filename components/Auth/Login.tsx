@@ -16,26 +16,23 @@ import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import axios from 'axios';
 import { BASE_URL } from 'env';
 import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function Login() {
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
 
-  // Form state
-  const [phone, setPhone] = useState('701020304');
-  const [password, setPassword] = useState('Moaad1');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Focus state
   const [isPhoneFocused, setIsPhoneFocused] = useState(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
 
-  // Loading state
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Clear API errors when user types
   React.useEffect(() => {
     if (error) {
       setError(null);
@@ -61,9 +58,28 @@ export default function Login() {
         }
       );
 
-      if (response.data.message) {
-        Alert.alert('Succès', 'Connexion réussie!');
+      if (response.data.token) {
+        const token = response.data.token;
+        console.log('Login successful. Token:', token);
+        await AsyncStorage.setItem('userToken', token);
+        console.log('Token saved to AsyncStorage');
+
+        try {
+            const userResponse = await axios.get(`${BASE_URL}/api/profile`, {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            if (userResponse.data) {
+                await AsyncStorage.setItem('userInfo', JSON.stringify(userResponse.data));
+            }
+        } catch (userError) {
+            console.error('Error fetching user info:', userError);
+        }
         router.replace('/(tabs)/home');
+      } else if (response.data.message) {
+         router.replace('/(tabs)/home');
       }
     } catch (err: any) {
       if (err.response && err.response.data) {
