@@ -42,7 +42,7 @@ export default function ResetPassword() {
       {/* Button - Absolute positioned at bottom */}
       <View className="absolute bottom-8 left-6 right-6">
         <TouchableOpacity
-          onPress={() => router.replace('/')}
+          onPress={() => router.replace('/Auth/')}
           activeOpacity={0.9}
           className="w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-4 shadow-[#9322e2]/40 active:opacity-90">
           <Text className="text-center text-lg font-bold text-white">Retour à la connexion</Text>

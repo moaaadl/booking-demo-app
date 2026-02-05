@@ -19,11 +19,11 @@ import { useRouter } from 'expo-router';
 export default function Register() {
   const router = useRouter();
 
-  const [nom, setNom] = useState('');
-  const [prenom, setPrenom] = useState('');
-  const [telephone, setTelephone] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [nom, setNom] = useState('momo');
+  const [prenom, setPrenom] = useState('momo');
+  const [telephone, setTelephone] = useState('711111111');
+  const [password, setPassword] = useState('Momo11');
+  const [confirmPassword, setConfirmPassword] = useState('Momo11');
 
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -44,8 +44,8 @@ export default function Register() {
       const response = await axios.post(
         `${BASE_URL}/api/register`,
         {
-          first_name: prenom, 
-          last_name: nom, 
+          first_name: prenom,
+          last_name: nom,
           telephone: telephone,
           password: password,
         },
@@ -56,8 +56,7 @@ export default function Register() {
           },
         }
       );
-
-      Alert.alert('Succès', 'Bienvenue chez Bellacure !');
+      router.replace('/(tabs)/home');
       console.log('Token:', response.data.access_token);
     } catch (err: any) {
       if (err.response && err.response.data) {
