@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import axios from 'axios';
-import { BASE_URL } from 'env';
+import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -58,24 +58,10 @@ export default function Login() {
         }
       );
 
-      if (response.data.token) {
-        const token = response.data.token;
-        console.log('Login successful. Token:', token);
-        await AsyncStorage.setItem('userToken', token);
-        console.log('Token saved to AsyncStorage');
-
-        try {
-            const userResponse = await axios.get(`${BASE_URL}/api/profile`, {
-                headers: {
-                    Authorization: `Bearer ${token}`
-                }
-            });
-
-            if (userResponse.data) {
-                await AsyncStorage.setItem('userInfo', JSON.stringify(userResponse.data));
-            }
-        } catch (userError) {
-            console.error('Error fetching user info:', userError);
+      if (response.data.message) {
+        await AsyncStorage.setItem('userToken', response.data.token);
+        if (response.data.user && response.data.user.first_name) {
+          await AsyncStorage.setItem('userName', response.data.user.first_name);
         }
         router.replace('/(tabs)/home');
       } else if (response.data.message) {
@@ -149,11 +135,11 @@ export default function Login() {
                 className={`flex-row items-center overflow-hidden rounded-xl border-2 bg-white ${
                   isPhoneFocused ? 'border-[#86be3f]' : 'border-slate-100'
                 }`}>
-                <View className="border-r border-slate-100 bg-slate-50 px-3 py-3">
+                <View className="border-r border-slate-100 bg-slate-50 px-3 py-6">
                   <Text className="font-bold text-[#459d77]">+212</Text>
                 </View>
                 <TextInput
-                  className="flex-1 px-4 py-3 text-slate-900"
+                  className="flex-1 px-4 py-6 text-slate-900"
                   placeholder="6 00 00 00 00"
                   placeholderTextColor="#9ca3af"
                   keyboardType="phone-pad"
@@ -176,7 +162,7 @@ export default function Login() {
                 }`}>
                 <Lock size={20} color="#94a3b8" style={{ marginRight: 10 }} />
                 <TextInput
-                  className="flex-1 py-3 text-slate-900"
+                  className="flex-1 py-6 text-slate-900"
                   placeholder="••••••••"
                   placeholderTextColor="#9ca3af"
                   secureTextEntry={!showPassword}
@@ -228,7 +214,7 @@ export default function Login() {
               onPress={handleLogin}
               disabled={isLoading}
               activeOpacity={0.9}
-              className="mt-2 w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-4 shadow-[#9322e2]/40 active:opacity-90">
+              className="mt-2 w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-6 shadow-[#9322e2]/40 active:opacity-90">
               {isLoading ? (
                 <ActivityIndicator color="white" size="small" />
               ) : (
