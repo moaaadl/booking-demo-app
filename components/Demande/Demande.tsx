@@ -165,22 +165,18 @@ const Demande = () => {
                 style={[shadowStyle, isCanceled && { opacity: 0.6 }]}
                 className="mb-4 rounded-2xl bg-white p-4">
                 <View className="mb-1 flex-row items-center justify-between">
-                  <Text className="flex-1 text-lg font-bold text-gray-900">
+                  <Text className="flex-1 text-xl font-bold text-gray-900">
                     {item.libelle_service.toUpperCase()}
                   </Text>
                   <Text
-                    className={`text-lg font-bold ${isCanceled ? 'text-gray-400' : 'text-[#36795cff]'}`}>
+                    className={`text-xl font-bold ${isCanceled ? 'text-gray-400' : 'text-[#36795cff]'}`}>
                     {parseFloat(item.prix_service?.toString() || '0').toFixed(0)} DH
                   </Text>
                 </View>
                 <View className="mb-3 flex-row items-center">
                   <Text className="text-sm font-medium text-gray-500">
-                    Par: {item.prenom_client_demande_reservation}{' '}
-                    {item.nom_client_demande_reservation}
-                  </Text>
-                  <View className="mx-2 h-3 w-[1px] bg-gray-300" />
-                  <Text className="font-mono text-[10px] text-gray-400">
-                    {item.code_demande_reservation}
+                    <Ionicons name="person-circle-outline" size={12} />{' '}
+                    {item.prenom_client_demande_reservation} {item.nom_client_demande_reservation}
                   </Text>
                 </View>
                 <View className="mb-4 flex-row items-center rounded-xl border border-slate-100 bg-slate-50 p-3">
@@ -202,13 +198,16 @@ const Demande = () => {
                   </View>
                 </View>
                 <View className="flex-row items-center justify-between border-t border-gray-50 pt-3">
-                  <View className={`flex-row items-center rounded-full px-3 py-1 ${status.bg}`}>
+                  <View
+                    style={{ borderRadius: 10 }}
+                    className={`flex-row items-center px-3 py-2 ${status.bg}`}>
                     <Text className={`text-[10px] font-bold ${status.text}`}>{status.label}</Text>
                   </View>
                   {!isCanceled && (
                     <Pressable
                       onPress={() => handleAnnulerPress(item.id_demande_reservation)}
-                      className="rounded-full border border-red-100 bg-red-50 px-6 py-2">
+                      style={{ borderRadius: 10 }}
+                      className="border border-red-100 bg-red-50 px-6 py-2">
                       <Text className="text-xs font-bold text-red-500">Annuler</Text>
                     </Pressable>
                   )}
