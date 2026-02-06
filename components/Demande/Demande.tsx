@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -7,10 +7,13 @@ import {
   ActivityIndicator,
   RefreshControl,
   Alert,
+  Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { BASE_URL } from 'env';
+
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const shadowStyle = {
   elevation: 2,
@@ -40,6 +43,9 @@ const Demande = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Ref to allow the buttons to scroll the view
+  const horizontalScrollRef = useRef<ScrollView>(null);
+
   const formatFrenchDate = (dateString: string) => {
     if (!dateString) return '';
     try {
@@ -59,8 +65,7 @@ const Demande = () => {
       const response = await axios.get(`${BASE_URL}/api/demands`);
       setRequests(response.data);
     } catch (error) {
-      console.error('Erreur API:', error);
-      Alert.alert('Erreur', 'Impossible de récupérer les données du serveur.');
+      Alert.alert('Erreur', 'Impossible de récupérer les données.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -77,41 +82,26 @@ const Demande = () => {
   };
 
   const handleAnnulerPress = async (id: number) => {
-    Alert.alert('Confirmation', 'Voulez-vous vraiment annuler cette demande ?', [
+    Alert.alert('Confirmation', 'Voulez-vous vraiment annuler ?', [
       { text: 'Non', style: 'cancel' },
       {
         text: 'Oui, Annuler',
         style: 'destructive',
         onPress: async () => {
           try {
-            await axios.put(`${BASE_URL}/api/demands/${id}`, {
-              id_status_demande: 4,
-            });
-
+            await axios.put(`${BASE_URL}/api/demands/${id}`, { id_status_demande: 4 });
             setRequests((prev) =>
               prev.map((item) =>
                 item.id_demande_reservation === id ? { ...item, id_status_demande: 4 } : item
               )
             );
           } catch (error) {
-            Alert.alert('Erreur', 'Impossible de modifier le statut.');
+            Alert.alert('Erreur', "Echec de l'annulation.");
           }
         },
       },
     ]);
   };
-
-  const filteredData = requests.filter((item) => {
-    if (activeTab === 'demands') {
-      return (
-        item.id_status_demande === 1 || item.id_status_demande === 4 || item.id_status_demande === 3
-      );
-    }
-    if (activeTab === 'reservations') {
-      return item.id_status_demande === 2;
-    }
-    return false;
-  });
 
   const getStatusInfo = (statusId: number) => {
     switch (statusId) {
@@ -136,13 +126,108 @@ const Demande = () => {
     }
   };
 
+  const scrollToTab = (tab: 'demands' | 'reservations') => {
+    const index = tab === 'demands' ? 0 : 1;
+    horizontalScrollRef.current?.scrollTo({ x: index * SCREEN_WIDTH, animated: true });
+    setActiveTab(tab);
+  };
+
+  const renderContent = (type: 'demands' | 'reservations') => {
+    const data = requests
+      .filter((item) => {
+        if (type === 'demands') return [1, 3, 4].includes(item.id_status_demande);
+        return item.id_status_demande === 2;
+      })
+      .sort((a, b) => (a.id_status_demande === 4 ? 1 : 0) - (b.id_status_demande === 4 ? 1 : 0));
+
+    if (data.length === 0) {
+      return (
+        <View className="flex-1 items-center justify-center pt-20" style={{ width: SCREEN_WIDTH }}>
+          <Ionicons name="file-tray-outline" size={65} color="#D1D5DB" />
+          <Text className="mt-4 text-xl text-gray-400">Aucune donnée trouvée.</Text>
+        </View>
+      );
+    }
+
+    return (
+      <View style={{ width: SCREEN_WIDTH }}>
+        <ScrollView
+          contentContainerStyle={{ padding: 16 }}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#9322e2']} />
+          }>
+          {data.map((item) => {
+            const status = getStatusInfo(item.id_status_demande);
+            const isCanceled = item.id_status_demande === 4;
+            return (
+              <View
+                key={item.id_demande_reservation}
+                style={[shadowStyle, isCanceled && { opacity: 0.6 }]}
+                className="mb-4 rounded-2xl bg-white p-4">
+                <View className="mb-1 flex-row items-center justify-between">
+                  <Text className="flex-1 text-lg font-bold text-gray-900">
+                    {item.libelle_service.toUpperCase()}
+                  </Text>
+                  <Text
+                    className={`text-lg font-bold ${isCanceled ? 'text-gray-400' : 'text-[#36795cff]'}`}>
+                    {parseFloat(item.prix_service?.toString() || '0').toFixed(0)} DH
+                  </Text>
+                </View>
+                <View className="mb-3 flex-row items-center">
+                  <Text className="text-sm font-medium text-gray-500">
+                    Par: {item.prenom_client_demande_reservation}{' '}
+                    {item.nom_client_demande_reservation}
+                  </Text>
+                  <View className="mx-2 h-3 w-[1px] bg-gray-300" />
+                  <Text className="font-mono text-[10px] text-gray-400">
+                    {item.code_demande_reservation}
+                  </Text>
+                </View>
+                <View className="mb-4 flex-row items-center rounded-xl border border-slate-100 bg-slate-50 p-3">
+                  <View className="mr-6 flex-row items-center">
+                    <Ionicons
+                      name="calendar"
+                      size={14}
+                      color={isCanceled ? '#9ca3af' : '#9322e2'}
+                    />
+                    <Text className="ml-2 text-xs font-semibold text-gray-700">
+                      {formatFrenchDate(item.date_demande_reservation)}
+                    </Text>
+                  </View>
+                  <View className="flex-row items-center">
+                    <Ionicons name="time" size={14} color={isCanceled ? '#9ca3af' : '#9322e2'} />
+                    <Text className="ml-2 text-xs font-semibold text-gray-700">
+                      {item.horaire_debut_demande_reservation.substring(0, 5)}
+                    </Text>
+                  </View>
+                </View>
+                <View className="flex-row items-center justify-between border-t border-gray-50 pt-3">
+                  <View className={`flex-row items-center rounded-full px-3 py-1 ${status.bg}`}>
+                    <Text className={`text-[10px] font-bold ${status.text}`}>{status.label}</Text>
+                  </View>
+                  {!isCanceled && (
+                    <Pressable
+                      onPress={() => handleAnnulerPress(item.id_demande_reservation)}
+                      className="rounded-full border border-red-100 bg-red-50 px-6 py-2">
+                      <Text className="text-xs font-bold text-red-500">Annuler</Text>
+                    </Pressable>
+                  )}
+                </View>
+              </View>
+            );
+          })}
+        </ScrollView>
+      </View>
+    );
+  };
+
   return (
     <View className="flex-1 bg-gray-50 pt-14">
-      {/* Tab Switcher */}
+      {/* Tab Switcher Header */}
       <View className="mb-4 px-4">
         <View className="flex-row rounded-full bg-gray-200 p-1">
           <Pressable
-            onPress={() => setActiveTab('demands')}
+            onPress={() => scrollToTab('demands')}
             className={`flex-1 items-center rounded-full py-3 ${activeTab === 'demands' ? 'bg-[#9322e2]' : ''}`}>
             <Text
               className={`text-sm font-semibold ${activeTab === 'demands' ? 'text-white' : 'text-gray-500'}`}>
@@ -150,7 +235,7 @@ const Demande = () => {
             </Text>
           </Pressable>
           <Pressable
-            onPress={() => setActiveTab('reservations')}
+            onPress={() => scrollToTab('reservations')}
             className={`flex-1 items-center rounded-full py-3 ${activeTab === 'reservations' ? 'bg-[#9322e2]' : ''}`}>
             <Text
               className={`text-sm font-semibold ${activeTab === 'reservations' ? 'text-white' : 'text-gray-500'}`}>
@@ -166,93 +251,16 @@ const Demande = () => {
         </View>
       ) : (
         <ScrollView
-          contentContainerStyle={{ padding: 16 }}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#9322e2']} />
-          }>
-          {filteredData.length > 0 ? (
-            filteredData.map((item) => {
-              const status = getStatusInfo(item.id_status_demande);
-              const isCanceled = item.id_status_demande === 4;
-
-              return (
-                <View
-                  key={item.id_demande_reservation}
-                  style={[shadowStyle, isCanceled && { opacity: 0.6 }]}
-                  className="mb-4 rounded-2xl bg-white p-4">
-                  <View className="mb-1 flex-row items-center justify-between">
-                    <Text className="flex-1 text-lg font-bold text-gray-900">
-                      {item.libelle_service}
-                    </Text>
-                    <Text
-                      className={`text-lg font-bold ${isCanceled ? 'text-gray-400' : 'text-[#9322e2]'}`}>
-                      {parseFloat(item.prix_service?.toString() || '0').toFixed(0)} DH
-                    </Text>
-                  </View>
-
-                  <View className="mb-3 flex-row items-center">
-                    <Text className="text-sm font-medium text-gray-500">
-                      Par: {item.prenom_client_demande_reservation}{' '}
-                      {item.nom_client_demande_reservation}
-                    </Text>
-                    <View className="mx-2 h-3 w-[1px] bg-gray-300" />
-                    <Text className="font-mono text-[10px] text-gray-400">
-                      {item.code_demande_reservation}
-                    </Text>
-                  </View>
-
-                  <View className="mb-4 flex-row items-center rounded-xl border border-slate-100 bg-slate-50 p-3">
-                    <View className="mr-6 flex-row items-center">
-                      <Ionicons
-                        name="calendar"
-                        size={14}
-                        color={isCanceled ? '#9ca3af' : '#9322e2'}
-                      />
-                      <Text className="ml-2 text-xs font-semibold text-gray-700">
-                        {formatFrenchDate(item.date_demande_reservation)}
-                      </Text>
-                    </View>
-                    <View className="flex-row items-center">
-                      <Ionicons name="time" size={14} color={isCanceled ? '#9ca3af' : '#9322e2'} />
-                      <Text className="ml-2 text-xs font-semibold text-gray-700">
-                        {item.horaire_debut_demande_reservation.substring(0, 5)}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View className="flex-row items-center justify-between border-t border-gray-50 pt-3">
-                    <View className={`flex-row items-center rounded-full px-3 py-1 ${status.bg}`}>
-                      <View className={`mr-2 h-1.5 w-1.5 rounded-full ${status.dot}`} />
-                      <Text className={`text-[10px] font-bold ${status.text}`}>{status.label}</Text>
-                    </View>
-
-                    <Pressable
-                      disabled={isCanceled}
-                      onPress={() => handleAnnulerPress(item.id_demande_reservation)}
-                      style={({ pressed }) => [
-                        {
-                          transform: [{ scale: pressed && !isCanceled ? 0.96 : 1 }],
-                          opacity: pressed && !isCanceled ? 0.8 : 1,
-                        },
-                      ]}
-                      className={`rounded-full border px-6 py-2 ${
-                        isCanceled ? 'border-gray-200 bg-gray-50' : 'border-red-100 bg-red-50'
-                      }`}>
-                      <Text
-                        className={`text-xs font-bold ${isCanceled ? 'text-gray-400' : 'text-red-500'}`}>
-                        {isCanceled ? 'Annulée' : 'Annuler'}
-                      </Text>
-                    </Pressable>
-                  </View>
-                </View>
-              );
-            })
-          ) : (
-            <View className="items-center py-20">
-              <Ionicons name="file-tray-outline" size={50} color="#D1D5DB" />
-              <Text className="mt-4 text-gray-400">Aucune donnée trouvée.</Text>
-            </View>
-          )}
+          ref={horizontalScrollRef}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={(e) => {
+            const offset = e.nativeEvent.contentOffset.x;
+            setActiveTab(offset < SCREEN_WIDTH / 2 ? 'demands' : 'reservations');
+          }}>
+          {renderContent('demands')}
+          {renderContent('reservations')}
         </ScrollView>
       )}
     </View>
