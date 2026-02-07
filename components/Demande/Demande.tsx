@@ -138,7 +138,17 @@ const Demande = () => {
         if (type === 'demands') return [1, 3, 4].includes(item.id_status_demande);
         return item.id_status_demande === 2;
       })
-      .sort((a, b) => (a.id_status_demande === 4 ? 1 : 0) - (b.id_status_demande === 4 ? 1 : 0));
+      .sort((a, b) => {
+        const isACanceled = a.id_status_demande === 4;
+        const isBCanceled = b.id_status_demande === 4;
+
+        if (isACanceled && !isBCanceled) return 1;
+        if (!isACanceled && isBCanceled) return -1;
+        const dateTimeA = `${a.date_demande_reservation} ${a.horaire_debut_demande_reservation}`;
+        const dateTimeB = `${b.date_demande_reservation} ${b.horaire_debut_demande_reservation}`;
+
+        return dateTimeA.localeCompare(dateTimeB);
+      });
 
     if (data.length === 0) {
       return (
@@ -205,7 +215,7 @@ const Demande = () => {
                   <View className={`flex-row items-center rounded-full px-3 py-1 ${status.bg}`}>
                     <Text className={`text-[10px] font-bold ${status.text}`}>{status.label}</Text>
                   </View>
-                  {!isCanceled && (
+                  {!isCanceled && status.label !== 'REFUSÉE' && (
                     <Pressable
                       onPress={() => handleAnnulerPress(item.id_demande_reservation)}
                       className="rounded-full border border-red-100 bg-red-50 px-6 py-2">
