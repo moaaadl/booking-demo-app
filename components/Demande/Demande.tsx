@@ -12,6 +12,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import { BASE_URL } from 'env';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -151,6 +152,7 @@ const Demande = () => {
 
     return (
       <View style={{ width: SCREEN_WIDTH }}>
+        <BackgroundOrbs />
         <ScrollView
           contentContainerStyle={{ padding: 16 }}
           refreshControl={
