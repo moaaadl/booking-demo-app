@@ -25,6 +25,8 @@ import axios from 'axios';
 import { BASE_URL } from 'env';
 import { getStyles, COLORS } from './Calendar.style';
 import { Toast } from '../ui/Toast';
+import { useLanguage } from '../../contexts/LanguageContext';
+import { useTheme } from '../../contexts/ThemeContext';
 
 LocaleConfig.locales['fr'] = {
   monthNames: [
@@ -61,12 +63,114 @@ LocaleConfig.locales['fr'] = {
 };
 LocaleConfig.defaultLocale = 'fr';
 
+LocaleConfig.locales['en'] = {
+  monthNames: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+  monthNamesShort: [
+    'Jan.',
+    'Feb.',
+    'Mar.',
+    'Apr.',
+    'May',
+    'Jun.',
+    'Jul.',
+    'Aug.',
+    'Sep.',
+    'Oct.',
+    'Nov.',
+    'Dec.',
+  ],
+  dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+  today: 'Today',
+};
+
+const translations = {
+  Français: {
+    bookSession: 'Réserver une séance',
+    confirmed: 'Confirmé',
+    pending: 'En attente',
+    unavailable: 'Indisponible',
+    instruction: "Le formulaire de réservation apparaît après la sélection d'une date",
+    availableHours: 'Les heures disponibles',
+    today: "aujourd'hui",
+    tomorrow: 'demain',
+    on: 'le',
+    morning: 'Matin',
+    swipeHours: 'Pivoter la liste pour voir plus des heures disponibles',
+    afternoon: 'Après-midi',
+    services: 'Services',
+    swipeServices: 'Pivoter la liste pour voir plus des services disponibles',
+    contactDetails: 'Coordonnées',
+    lastName: 'Nom',
+    lastNamePlaceholder: 'Votre nom',
+    firstName: 'Prénom',
+    firstNamePlaceholder: 'Votre prénom',
+    phone: 'Téléphone',
+    dateTime: 'Date et Heure',
+    time: 'Heure',
+    service: 'Service',
+    confirmBooking: 'Confirmer la réservation',
+    fillAllFields: 'Veuillez remplir tous les champs',
+    bookingSuccess: 'Votre demande de réservation a été envoyée avec succès.',
+    bookingError: 'Une erreur est survenue lors de la réservation.',
+    phonePlaceholder: '6 00 00 00 00',
+  },
+  English: {
+    bookSession: 'Book a session',
+    confirmed: 'Confirmed',
+    pending: 'Pending',
+    unavailable: 'Unavailable',
+    instruction: 'The booking form appears after selecting a date',
+    availableHours: 'Available hours',
+    today: 'today',
+    tomorrow: 'tomorrow',
+    on: 'on',
+    morning: 'Morning',
+    swipeHours: 'Swipe to see more available hours',
+    afternoon: 'Afternoon',
+    services: 'Services',
+    swipeServices: 'Swipe to see more available services',
+    contactDetails: 'Contact Details',
+    lastName: 'Last Name',
+    lastNamePlaceholder: 'Your last name',
+    firstName: 'First Name',
+    firstNamePlaceholder: 'Your first name',
+    phone: 'Phone',
+    dateTime: 'Date & Time',
+    time: 'Time',
+    service: 'Service',
+    confirmBooking: 'Confirm Booking',
+    fillAllFields: 'Please fill in all fields',
+    bookingSuccess: 'Your booking request has been sent successfully.',
+    bookingError: 'An error occurred during booking.',
+    phonePlaceholder: '6 00 00 00 00',
+  },
+};
+
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export default function Calendar() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { isDark } = useTheme();
   const styles = getStyles(isDark);
+  const { language } = useLanguage();
+  const t = translations[language];
+
+  useEffect(() => {
+    LocaleConfig.defaultLocale = language === 'Français' ? 'fr' : 'en';
+  }, [language]);
 
   const today = new Date().toISOString().split('T')[0];
   const tomorrowDate = new Date();
@@ -284,6 +388,8 @@ export default function Calendar() {
     });
 
     Object.keys(bookingsByDate).forEach((date) => {
+      if (date < today) return;
+
       const statuses = bookingsByDate[date];
       const dots = [];
 
@@ -387,7 +493,7 @@ export default function Calendar() {
   }, [modalVisible]);
   const handleConfirmBooking = async () => {
     if (!selectedDay || !selectedTime || !selectedService || !nom || !prenom || !telephone) {
-      showToast('Veuillez remplir tous les champs', 'error');
+      showToast(t.fillAllFields, 'error');
       return;
     }
 
@@ -407,12 +513,12 @@ export default function Calendar() {
       const response = await axios.post(`${BASE_URL}/api/demande-reservation`, payload, config);
 
       if (response.status === 201) {
-        showToast('Votre demande de réservation a été envoyée avec succès.', 'success');
+        showToast(t.bookingSuccess, 'success');
         setTimeout(() => closeModal(), 1000);
       }
     } catch (error) {
       console.error('Error booking:', error);
-      showToast('Une erreur est survenue lors de la réservation.', 'error');
+      showToast(t.bookingError, 'error');
     }
   };
 
@@ -428,7 +534,7 @@ export default function Calendar() {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Réserver une séance</Text>
+        <Text style={styles.headerTitle}>{t.bookSession}</Text>
       </View>
 
       <ScrollView
@@ -440,7 +546,7 @@ export default function Calendar() {
             current={today}
             minDate={today}
             firstDay={1}
-            key={isDark ? 'dark' : 'light'}
+            key={`${isDark ? 'dark' : 'light'}-${language}`}
             onDayPress={(day) => openModal(day.dateString)}
             markingType={'multi-dot'}
             markedDates={getMarkedDates()}
@@ -470,11 +576,11 @@ export default function Calendar() {
           <View style={styles.legendContainer}>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: '#57d53b' }]} />
-              <Text style={styles.legendText}>Confirmé</Text>
+              <Text style={styles.legendText}>{t.confirmed}</Text>
             </View>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: '#FFA500' }]} />
-              <Text style={styles.legendText}>En attente</Text>
+              <Text style={styles.legendText}>{t.pending}</Text>
             </View>
             <View style={styles.legendItem}>
               <View
@@ -483,14 +589,12 @@ export default function Calendar() {
                   { backgroundColor: isDark ? COLORS.gray700 : COLORS.gray200 },
                 ]}
               />
-              <Text style={styles.legendText}>Indisponible</Text>
+              <Text style={styles.legendText}>{t.unavailable}</Text>
             </View>
           </View>
         </View>
 
-        <Text style={styles.helperText}>
-          Le formulaire de réservation apparaît après la sélection d'une date
-        </Text>
+        <Text style={styles.helperText}>{t.instruction}</Text>
       </ScrollView>
 
       <Modal
@@ -532,18 +636,18 @@ export default function Calendar() {
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 24 }}>
                 <Text style={styles.sectionTitle}>
-                  Les heures disponibles{' '}
+                  {t.availableHours}{' '}
                   {selectedDay === today
-                    ? "aujourd'hui"
+                    ? t.today
                     : selectedDay === tomorrow
-                      ? 'demain'
-                      : `le ${selectedDay}`}
+                      ? t.tomorrow
+                      : `${t.on} ${selectedDay}`}
                 </Text>
 
                 <View style={{ marginBottom: 24 }}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="wb-sunny" size={20} color={COLORS.gray500} />
-                    <Text style={styles.timeGroupTitle}>Matin</Text>
+                    <Text style={styles.timeGroupTitle}>{t.morning}</Text>
                   </View>
                   <ScrollView
                     ref={morningScrollViewRef}
@@ -570,7 +674,7 @@ export default function Calendar() {
                 <View style={{ marginBottom: 24 }}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="cloud-queue" size={20} color={COLORS.gray500} />
-                    <Text style={styles.timeGroupTitle}>Après-midi</Text>
+                    <Text style={styles.timeGroupTitle}>{t.afternoon}</Text>
                   </View>
                   <ScrollView
                     ref={afternoonScrollViewRef}
@@ -597,7 +701,7 @@ export default function Calendar() {
                 <View style={{ marginBottom: 24 }}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="spa" size={20} color={COLORS.gray500} />
-                    <Text style={styles.timeGroupTitle}>Services</Text>
+                    <Text style={styles.timeGroupTitle}>{t.services}</Text>
                   </View>
                   <ScrollView
                     horizontal
@@ -614,23 +718,21 @@ export default function Calendar() {
                       />
                     ))}
                   </ScrollView>
-                  <Text style={styles.scrollHelperText}>
-                    Pivoter la liste pour voir plus des services disponibles
-                  </Text>
+                  <Text style={styles.scrollHelperText}>{t.swipeServices}</Text>
                 </View>
 
                 <View style={{ marginBottom: 24 }}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="person" size={20} color={COLORS.gray500} />
-                    <Text style={styles.timeGroupTitle}>Coordonnées</Text>
+                    <Text style={styles.timeGroupTitle}>{t.contactDetails}</Text>
                   </View>
 
                   <View style={{ flexDirection: 'row', gap: 12 }}>
                     <View style={[styles.inputContainer, { flex: 1 }]}>
-                      <Text style={styles.inputLabel}>Nom</Text>
+                      <Text style={styles.inputLabel}>{t.lastName}</Text>
                       <TextInput
                         style={styles.textInput}
-                        placeholder="Votre nom"
+                        placeholder={t.lastNamePlaceholder}
                         placeholderTextColor={COLORS.gray400}
                         value={nom}
                         onChangeText={setNom}
@@ -638,10 +740,10 @@ export default function Calendar() {
                     </View>
 
                     <View style={[styles.inputContainer, { flex: 1 }]}>
-                      <Text style={styles.inputLabel}>Prénom</Text>
+                      <Text style={styles.inputLabel}>{t.firstName}</Text>
                       <TextInput
                         style={styles.textInput}
-                        placeholder="Votre prénom"
+                        placeholder={t.firstNamePlaceholder}
                         placeholderTextColor={COLORS.gray400}
                         value={prenom}
                         onChangeText={setPrenom}
@@ -650,7 +752,7 @@ export default function Calendar() {
                   </View>
 
                   <View style={styles.inputContainer}>
-                    <Text style={styles.inputLabel}>Téléphone</Text>
+                    <Text style={styles.inputLabel}>{t.phone}</Text>
                     <View
                       style={[
                         styles.phoneInputContainer,
@@ -661,7 +763,7 @@ export default function Calendar() {
                       </View>
                       <TextInput
                         style={styles.phoneTextInput}
-                        placeholder="6 00 00 00 00"
+                        placeholder={t.phonePlaceholder}
                         placeholderTextColor={COLORS.gray400}
                         value={telephone}
                         onChangeText={setTelephone}
@@ -686,18 +788,18 @@ export default function Calendar() {
                 }}>
                 <View style={styles.bottomBarInfo}>
                   <View>
-                    <Text style={styles.infoLabel}>Date & Time</Text>
+                    <Text style={styles.infoLabel}>{t.dateTime}</Text>
                     <Text style={styles.infoValue}>
                       {selectedDay}, {selectedTime}
                     </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={styles.infoLabel}>Service</Text>
+                    <Text style={styles.infoLabel}>{t.service}</Text>
                     <Text style={styles.infoValue}>{selectedService?.libelle_service || '-'}</Text>
                   </View>
                 </View>
                 <TouchableOpacity style={styles.confirmButton} onPress={handleConfirmBooking}>
-                  <Text style={styles.confirmButtonText}>Confirm Booking</Text>
+                  <Text style={styles.confirmButtonText}>{t.confirmBooking}</Text>
                   <MaterialIcons name="arrow-forward" size={20} color="#fff" />
                 </TouchableOpacity>
               </View>
