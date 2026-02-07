@@ -22,21 +22,17 @@ export default function Login() {
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
 
-  // Form state
-  const [phone, setPhone] = useState('711111112');
-  const [password, setPassword] = useState('Momo11');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Focus state
   const [isPhoneFocused, setIsPhoneFocused] = useState(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
 
-  // Loading state
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Clear API errors when user types
   React.useEffect(() => {
     if (error) {
       setError(null);
@@ -68,6 +64,8 @@ export default function Login() {
           await AsyncStorage.setItem('userName', response.data.user.first_name);
         }
         router.replace('/(tabs)/home');
+      } else if (response.data.message) {
+         router.replace('/(tabs)/home');
       }
     } catch (err: any) {
       if (err.response && err.response.data) {
