@@ -16,22 +16,22 @@ import axios from 'axios';
 import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 export default function Register() {
   const router = useRouter();
 
-  const [nom, setNom] = useState('');
-  const [prenom, setPrenom] = useState('');
-  const [telephone, setTelephone] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [nom, setNom] = useState('momo');
+  const [prenom, setPrenom] = useState('momo');
+  const [telephone, setTelephone] = useState('711111111');
+  const [password, setPassword] = useState('Momo11');
+  const [confirmPassword, setConfirmPassword] = useState('Momo11');
 
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
   const scrollViewRef = useRef<ScrollView>(null);
 
-  // --- Logic ---
   const isPhoneValid = /^[67]\d{8}$/.test(telephone);
   const isPasswordValid = password.length >= 6 && /[A-Z]/.test(password) && /[0-9]/.test(password);
   const passwordsMatch = confirmPassword === password && confirmPassword !== '';
@@ -45,8 +45,8 @@ export default function Register() {
       const response = await axios.post(
         `${BASE_URL}/api/register`,
         {
-          first_name: prenom, 
-          last_name: nom, 
+          first_name: prenom,
+          last_name: nom,
           telephone: telephone,
           password: password,
         },
@@ -58,11 +58,10 @@ export default function Register() {
         }
       );
 
-      Alert.alert('Succès', 'Bienvenue chez Bellacure !');
       console.log('Token:', response.data.access_token);
       await AsyncStorage.setItem('userToken', response.data.access_token);
       if (response.data.user && response.data.user.first_name) {
-         await AsyncStorage.setItem('userName', response.data.user.first_name);
+        await AsyncStorage.setItem('userName', response.data.user.first_name);
       }
       router.replace('/(tabs)/home');
     } catch (err: any) {
@@ -81,6 +80,7 @@ export default function Register() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
+      <BackgroundOrbs />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
@@ -162,8 +162,8 @@ export default function Register() {
                   borderColor: isPasswordValid
                     ? '#86be3f'
                     : password.length > 0
-                    ? '#f87171'
-                    : '#f1f5f9',
+                      ? '#f87171'
+                      : '#f1f5f9',
                 }}>
                 <TextInput
                   className="flex-1 py-3 text-slate-900"
@@ -196,8 +196,8 @@ export default function Register() {
                   borderColor: isConfirmValid
                     ? '#86be3f'
                     : confirmPassword.length > 0 && !passwordsMatch
-                    ? '#f87171'
-                    : '#f1f5f9',
+                      ? '#f87171'
+                      : '#f1f5f9',
                 }}>
                 <TextInput
                   className="flex-1 py-3 text-slate-900"

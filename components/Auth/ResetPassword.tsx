@@ -3,12 +3,14 @@ import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Info } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 export default function ResetPassword() {
   const router = useRouter();
 
   return (
     <SafeAreaView className="flex-1 bg-white px-6 py-4">
+      <BackgroundOrbs />
       {/* Logo - Absolute positioned at top */}
       <View className="absolute left-0 right-0 top-12 items-center">
         <Image

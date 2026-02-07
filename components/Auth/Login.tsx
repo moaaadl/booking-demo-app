@@ -17,26 +17,23 @@ import axios from 'axios';
 import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 export default function Login() {
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
 
-  // Form state
-  const [phone, setPhone] = useState('701020304');
-  const [password, setPassword] = useState('Moaad1');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Focus state
   const [isPhoneFocused, setIsPhoneFocused] = useState(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
 
-  // Loading state
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
-  // Clear API errors when user types
   React.useEffect(() => {
     if (error) {
       setError(null);
@@ -67,8 +64,9 @@ export default function Login() {
         if (response.data.user && response.data.user.first_name) {
           await AsyncStorage.setItem('userName', response.data.user.first_name);
         }
-        Alert.alert('Succès', 'Connexion réussie!');
         router.replace('/(tabs)/home');
+      } else if (response.data.message) {
+         router.replace('/(tabs)/home');
       }
     } catch (err: any) {
       if (err.response && err.response.data) {
@@ -92,6 +90,7 @@ export default function Login() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
+      <BackgroundOrbs />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
@@ -138,11 +137,11 @@ export default function Login() {
                 className={`flex-row items-center overflow-hidden rounded-xl border-2 bg-white ${
                   isPhoneFocused ? 'border-[#86be3f]' : 'border-slate-100'
                 }`}>
-                <View className="border-r border-slate-100 bg-slate-50 px-3 py-3">
+                <View className="border-r border-slate-100 bg-slate-50 px-3 py-6">
                   <Text className="font-bold text-[#459d77]">+212</Text>
                 </View>
                 <TextInput
-                  className="flex-1 px-4 py-3 text-slate-900"
+                  className="flex-1 px-4 py-6 text-slate-900"
                   placeholder="6 00 00 00 00"
                   placeholderTextColor="#9ca3af"
                   keyboardType="phone-pad"
@@ -165,7 +164,7 @@ export default function Login() {
                 }`}>
                 <Lock size={20} color="#94a3b8" style={{ marginRight: 10 }} />
                 <TextInput
-                  className="flex-1 py-3 text-slate-900"
+                  className="flex-1 py-6 text-slate-900"
                   placeholder="••••••••"
                   placeholderTextColor="#9ca3af"
                   secureTextEntry={!showPassword}
@@ -217,7 +216,7 @@ export default function Login() {
               onPress={handleLogin}
               disabled={isLoading}
               activeOpacity={0.9}
-              className="mt-2 w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-4 shadow-[#9322e2]/40 active:opacity-90">
+              className="mt-2 w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-6 shadow-[#9322e2]/40 active:opacity-90">
               {isLoading ? (
                 <ActivityIndicator color="white" size="small" />
               ) : (
