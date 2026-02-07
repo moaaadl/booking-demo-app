@@ -25,6 +25,7 @@ import axios from 'axios';
 import { BASE_URL } from 'env';
 import { getStyles, COLORS } from './Calendar.style';
 import { Toast } from '../ui/Toast';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 LocaleConfig.locales['fr'] = {
   monthNames: [
@@ -418,6 +419,7 @@ export default function Calendar() {
 
   return (
     <View style={styles.container}>
+      <BackgroundOrbs />
       <Toast
         visible={toastVisible && !modalVisible}
         message={toastMessage}
