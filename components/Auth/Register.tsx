@@ -32,7 +32,6 @@ export default function Register() {
 
   const scrollViewRef = useRef<ScrollView>(null);
 
-  // --- Logic ---
   const isPhoneValid = /^[67]\d{8}$/.test(telephone);
   const isPasswordValid = password.length >= 6 && /[A-Z]/.test(password) && /[0-9]/.test(password);
   const passwordsMatch = confirmPassword === password && confirmPassword !== '';
