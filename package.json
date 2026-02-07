@@ -24,6 +24,7 @@
     "expo-status-bar": "~3.0.9",
     "laravel-echo": "^2.3.0",
     "lucide-react-native": "^0.563.0",
+    "moti": "^0.30.0",
     "nativewind": "latest",
     "pusher-js": "^8.4.0",
     "react": "19.1.0",
