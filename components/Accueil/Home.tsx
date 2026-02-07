@@ -20,7 +20,6 @@ import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 const shadowStyle = {
   elevation: 4,
-  shadowColor: '#9322e2',
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: 0.1,
   shadowRadius: 8,
@@ -36,14 +35,11 @@ export default function Home() {
   useEffect(() => {
     const initializeHome = async () => {
       try {
-        // 1. Load User Session from Storage
         const savedName = await AsyncStorage.getItem('userName');
         if (savedName) setFirstName(savedName);
 
-        // 2. Fetch Fresh Data (User + Demands)
         const token = await AsyncStorage.getItem('userToken');
 
-        // Run both requests together for speed
         const [userRes, demandsRes] = await Promise.all([
           axios.get(`${BASE_URL}/api/user`, { headers: { Authorization: `Bearer ${token}` } }),
           axios.get(`${BASE_URL}/api/demands`),
@@ -74,7 +70,6 @@ export default function Home() {
       <BackgroundOrbs />
       <StatusBar barStyle="dark-content" />
 
-      {/* --- HEADER --- */}
       <View className="flex-row items-center justify-between px-6 py-4">
         <View>
           <Text className="text-l font-bold uppercase tracking-widest text-gray-400">Bonjour,</Text>
@@ -94,7 +89,6 @@ export default function Home() {
       />
 
       <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
-        {/* --- MAIN ACTION CARD --- */}
         <Pressable
           onPress={() => router.push('/(tabs)/reserver')}
           style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.98 : 1 }] }, shadowStyle]}
@@ -121,7 +115,6 @@ export default function Home() {
           </View>
         </Pressable>
 
-        {/* --- RECENT ACTIVITY SECTION --- */}
         <View className="mt-8">
           <View className="mb-4 flex-row items-center justify-between">
             <Text className="text-lg font-bold text-gray-900">Mes Demandes</Text>

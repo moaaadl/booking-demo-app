@@ -524,7 +524,7 @@ export default function Calendar() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} className="pt-14">
       <BackgroundOrbs />
       <Toast
         visible={toastVisible && !modalVisible}
@@ -535,8 +535,13 @@ export default function Calendar() {
 
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t.bookSession}</Text>
+      <View className="flex-row items-center justify-between px-6 py-4 pt-4">
+        <View className="">
+          <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">
+            Nouvelle
+          </Text>
+          <Text className="text-4xl font-black text-gray-900">Réservation</Text>
+        </View>
       </View>
 
       <ScrollView
