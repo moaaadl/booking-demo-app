@@ -16,6 +16,7 @@ import axios from 'axios';
 import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import NotificationsModal from '../../components/Notifications/NotificationsModal';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 const shadowStyle = {
   elevation: 4,
@@ -70,14 +71,13 @@ export default function Home() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
+      <BackgroundOrbs />
       <StatusBar barStyle="dark-content" />
 
       {/* --- HEADER --- */}
       <View className="flex-row items-center justify-between px-6 py-4">
         <View>
-          <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">
-            Bonjour,
-          </Text>
+          <Text className="text-l font-bold uppercase tracking-widest text-gray-400">Bonjour,</Text>
           <Text className="text-4xl font-black text-gray-900">{firstName}</Text>
         </View>
         <Pressable
@@ -125,8 +125,11 @@ export default function Home() {
         <View className="mt-8">
           <View className="mb-4 flex-row items-center justify-between">
             <Text className="text-lg font-bold text-gray-900">Mes Demandes</Text>
-            <Pressable onPress={() => router.push('/(tabs)/demande')}>
-              <Text className="text-xs font-bold text-[#9322e2]">Voir tout</Text>
+            <Pressable
+              onPress={() => router.push('/(tabs)/demande')}
+              style={{ borderRadius: 12 }}
+              className="border border-purple-100 bg-purple-50/50 px-4 py-2 active:opacity-70">
+              <Text className="text-sm font-bold text-[#9322e2]">Voir tout</Text>
             </Pressable>
           </View>
 
@@ -144,7 +147,7 @@ export default function Home() {
 
                 <View className="ml-4 flex-1">
                   <Text className="font-bold text-gray-900" numberOfLines={1}>
-                    {item.libelle_service}
+                    {item.libelle_service.toUpperCase()}
                   </Text>
                   <View className="mt-1 flex-row items-center">
                     <Calendar size={12} color="#9ca3af" />
@@ -155,7 +158,7 @@ export default function Home() {
                 </View>
 
                 <View className="items-end">
-                  <Text className="font-black text-[#9322e2]">
+                  <Text className="font-black text-[#36795cff]">
                     {parseFloat(item.prix_service || 0).toFixed(0)} DH
                   </Text>
                   <View
