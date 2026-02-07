@@ -5,9 +5,12 @@ import {
   ScrollView,
   StatusBar,
   Pressable,
+  RefreshControl,
   ActivityIndicator,
+  DeviceEventEmitter,
 } from 'react-native';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bell, Calendar, Sparkles, ArrowRight, CalendarDays } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,7 +23,6 @@ import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 const shadowStyle = {
   elevation: 4,
-  shadowColor: '#9322e2',
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: 0.1,
   shadowRadius: 8,
@@ -32,37 +34,56 @@ export default function Home() {
   const [isNotificationsVisible, setIsNotificationsVisible] = useState(false);
   const [demands, setDemands] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchData = async () => {
+    try {
+      const savedName = await AsyncStorage.getItem('userName');
+      if (savedName) setFirstName(savedName);
+
+      const token = await AsyncStorage.getItem('userToken');
+      const [userRes, demandsRes] = await Promise.all([
+        axios.get(`${BASE_URL}/api/user`, { headers: { Authorization: `Bearer ${token}` } }),
+        axios.get(`${BASE_URL}/api/demands`),
+      ]);
+
+      if (userRes.data?.first_name) {
+        setFirstName(userRes.data.first_name);
+        await AsyncStorage.setItem('userName', userRes.data.first_name);
+      }
+      setDemands(demandsRes.data || []);
+    } catch (err) {
+      console.error('Home initialization error:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
 
   useEffect(() => {
-    const initializeHome = async () => {
-      try {
-        // 1. Load User Session from Storage
-        const savedName = await AsyncStorage.getItem('userName');
-        if (savedName) setFirstName(savedName);
-
-        // 2. Fetch Fresh Data (User + Demands)
-        const token = await AsyncStorage.getItem('userToken');
-
-        // Run both requests together for speed
-        const [userRes, demandsRes] = await Promise.all([
-          axios.get(`${BASE_URL}/api/user`, { headers: { Authorization: `Bearer ${token}` } }),
-          axios.get(`${BASE_URL}/api/demands`),
-        ]);
-
-        if (userRes.data?.first_name) {
-          setFirstName(userRes.data.first_name);
-          await AsyncStorage.setItem('userName', userRes.data.first_name);
-        }
-        setDemands(demandsRes.data);
-      } catch (err) {
-        console.error('Home initialization error:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    initializeHome();
+    fetchData();
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [])
+  );
+
+  useEffect(() => {
+    const interval = setInterval(fetchData, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('demands:changed', fetchData);
+    return () => sub.remove();
+  }, []);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchData();
+  };
 
   const formatShortDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -93,7 +114,12 @@ export default function Home() {
         onClose={() => setIsNotificationsVisible(false)}
       />
 
-      <ScrollView className="flex-1 px-6" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1 px-6"
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#9322e2']} />
+        }>
         {/* --- MAIN ACTION CARD --- */}
         <Pressable
           onPress={() => router.push('/(tabs)/reserver')}
@@ -135,8 +161,11 @@ export default function Home() {
 
           {loading ? (
             <ActivityIndicator color="#9322e2" />
-          ) : demands.length > 0 ? (
-            demands.slice(0, 3).map((item: any) => (
+          ) : demands.filter((d: any) => d.id_status_demande !== 4).length > 0 ? (
+            demands
+              .filter((item: any) => item.id_status_demande !== 4)
+              .slice(0, 3)
+              .map((item: any) => (
               <View
                 key={item.id_demande_reservation}
                 style={shadowStyle}
