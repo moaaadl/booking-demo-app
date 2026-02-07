@@ -98,7 +98,11 @@ export default function Profil() {
       try {
         const token = await AsyncStorage.getItem('userToken');
         if (!token) {
-          setLoadError(language === 'Français' ? 'Token manquant: connectez-vous.' : 'Missing token: please log in.');
+          setLoadError(
+            language === 'Français'
+              ? 'Token manquant: connectez-vous.'
+              : 'Missing token: please log in.'
+          );
           return;
         }
 
@@ -113,7 +117,9 @@ export default function Profil() {
           phone: data.phone || data.telephone || '',
         });
       } catch (err) {
-        setLoadError(language === 'Français' ? 'Impossible de charger le profil' : 'Unable to load profile');
+        setLoadError(
+          language === 'Français' ? 'Impossible de charger le profil' : 'Unable to load profile'
+        );
       } finally {
         setIsLoading(false);
       }
@@ -173,11 +179,17 @@ export default function Profil() {
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
-      setChangePassError(language === 'Français' ? 'Tous les champs sont requis' : 'All fields are required');
+      setChangePassError(
+        language === 'Français' ? 'Tous les champs sont requis' : 'All fields are required'
+      );
       return;
     }
     if (newPassword !== confirmPassword) {
-      setChangePassError(language === 'Français' ? 'Les mots de passe ne correspondent pas' : 'Passwords do not match');
+      setChangePassError(
+        language === 'Français'
+          ? 'Les mots de passe ne correspondent pas'
+          : 'Passwords do not match'
+      );
       return;
     }
 
@@ -197,11 +209,16 @@ export default function Profil() {
         }
       );
 
-      Alert.alert(copy.changePasswordTitle, language === 'Français' ? 'Mot de passe mis à jour' : 'Password updated');
+      Alert.alert(
+        copy.changePasswordTitle,
+        language === 'Français' ? 'Mot de passe mis à jour' : 'Password updated'
+      );
       closeChangePassword();
     } catch (err: any) {
       const serverMessage = err?.response?.data?.message;
-      setChangePassError(serverMessage || (language === 'Français' ? 'Échec de la mise à jour' : 'Update failed'));
+      setChangePassError(
+        serverMessage || (language === 'Français' ? 'Échec de la mise à jour' : 'Update failed')
+      );
     } finally {
       setChangingPassword(false);
     }
@@ -211,7 +228,9 @@ export default function Profil() {
     <View style={[styles.screen, themeStyles.screen]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      <ScrollView contentContainerStyle={[styles.container, themeStyles.container]} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={[styles.container, themeStyles.container]}
+        showsVerticalScrollIndicator={false}>
         {isLoading && (
           <View style={styles.loadingRow}>
             <ActivityIndicator color={COLORS.violet} size="small" />
@@ -232,7 +251,10 @@ export default function Profil() {
           </View>
         )}
 
-        <TouchableOpacity style={[styles.headerCard, themeStyles.card]} activeOpacity={0.9} onPress={() => setDetailsVisible(true)}>
+        <TouchableOpacity
+          style={[styles.headerCard, themeStyles.card]}
+          activeOpacity={0.9}
+          onPress={() => setDetailsVisible(true)}>
           <View style={styles.avatarWrap}>
             <View style={styles.avatarBadge} />
             <View style={styles.avatarCircle}>
@@ -240,7 +262,11 @@ export default function Profil() {
             </View>
           </View>
           <View style={styles.headerTextWrap}>
-            <Text style={[styles.nameText, themeStyles.titleText]}>{`${profile?.firstName ?? ''} ${profile?.lastName ?? ''}`}</Text>
+            <Text
+              style={[
+                styles.nameText,
+                themeStyles.titleText,
+              ]}>{`${profile?.firstName ?? ''} ${profile?.lastName ?? ''}`}</Text>
           </View>
           <View style={styles.tagsRow}>
             <View style={[styles.tagPill, { backgroundColor: COLORS.green3 + '26' }]}>
@@ -292,13 +318,16 @@ export default function Profil() {
               <Text style={[styles.linkText, themeStyles.bodyText]}>{copy.language}</Text>
             </View>
             <View style={styles.chipRow}>
-              {(['Français', 'English'] as const).map(option => (
+              {(['Français', 'English'] as const).map((option) => (
                 <TouchableOpacity
                   key={option}
                   style={[
                     styles.chip,
                     themeStyles.chip,
-                    option === language && { backgroundColor: COLORS.violet + '1a', borderColor: COLORS.violet },
+                    option === language && {
+                      backgroundColor: COLORS.violet + '1a',
+                      borderColor: COLORS.violet,
+                    },
                   ]}
                   onPress={() => setLanguage(option)}
                   activeOpacity={0.85}>
@@ -316,8 +345,16 @@ export default function Profil() {
           </View>
           <View style={[styles.linkRow, themeStyles.rowBorder]}>
             <View style={styles.linkLeft}>
-              <View style={[styles.linkIcon, { backgroundColor: isDark ? '#1e293b' : COLORS.green1 + '1a' }]}>
-                <Ionicons name={theme === 'dark' ? 'moon' : 'sunny'} size={18} color={COLORS.green1} />
+              <View
+                style={[
+                  styles.linkIcon,
+                  { backgroundColor: isDark ? '#1e293b' : COLORS.green1 + '1a' },
+                ]}>
+                <Ionicons
+                  name={theme === 'dark' ? 'moon' : 'sunny'}
+                  size={18}
+                  color={COLORS.green1}
+                />
               </View>
               <Text style={[styles.linkText, themeStyles.bodyText]}>{copy.themeLabel}</Text>
             </View>
@@ -325,13 +362,16 @@ export default function Profil() {
               <Text style={styles.themeLabel}>{theme === 'dark' ? 'Dark' : 'Light'}</Text>
               <Switch
                 value={theme === 'dark'}
-                onValueChange={val => setTheme(val ? 'dark' : 'light')}
+                onValueChange={(val) => setTheme(val ? 'dark' : 'light')}
                 thumbColor={theme === 'dark' ? colors.accent : '#f4f4f5'}
                 trackColor={{ false: colors.border, true: colors.accent + '80' }}
               />
             </View>
           </View>
-          <TouchableOpacity style={[styles.linkRow, themeStyles.rowBorder]} activeOpacity={0.85} onPress={handleLogout}>
+          <TouchableOpacity
+            style={[styles.linkRow, themeStyles.rowBorder]}
+            activeOpacity={0.85}
+            onPress={handleLogout}>
             <View style={styles.linkLeft}>
               <View style={[styles.linkIcon, { backgroundColor: '#fee2e2' }]}>
                 <Ionicons name="log-out" size={18} color="#dc2626" />
@@ -343,7 +383,11 @@ export default function Profil() {
         </View>
       </ScrollView>
 
-      <Modal visible={detailsVisible} transparent animationType="slide" onRequestClose={() => setDetailsVisible(false)}>
+      <Modal
+        visible={detailsVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setDetailsVisible(false)}>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalCard, themeStyles.modalCard]}>
             <View style={styles.modalHeader}>
@@ -354,11 +398,15 @@ export default function Profil() {
             </View>
             <View style={[styles.infoRow, themeStyles.rowBorder]}>
               <Text style={[styles.infoLabel, themeStyles.infoLabel]}>{copy.lastName}</Text>
-              <Text style={[styles.infoValue, themeStyles.infoValue]}>{profile?.lastName ?? ''}</Text>
+              <Text style={[styles.infoValue, themeStyles.infoValue]}>
+                {profile?.lastName ?? ''}
+              </Text>
             </View>
             <View style={[styles.infoRow, themeStyles.rowBorder]}>
               <Text style={[styles.infoLabel, themeStyles.infoLabel]}>{copy.firstName}</Text>
-              <Text style={[styles.infoValue, themeStyles.infoValue]}>{profile?.firstName ?? ''}</Text>
+              <Text style={[styles.infoValue, themeStyles.infoValue]}>
+                {profile?.firstName ?? ''}
+              </Text>
             </View>
             <View style={[styles.infoRow, themeStyles.rowBorder]}>
               <Text style={[styles.infoLabel, themeStyles.infoLabel]}>{copy.phone}</Text>
@@ -376,22 +424,28 @@ export default function Profil() {
         <View style={styles.modalOverlay}>
           <View style={[styles.modalCard, themeStyles.modalCard]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, themeStyles.modalTitle]}>{copy.changePasswordTitle}</Text>
+              <Text style={[styles.modalTitle, themeStyles.modalTitle]}>
+                {copy.changePasswordTitle}
+              </Text>
               <TouchableOpacity onPress={closeChangePassword}>
                 <Ionicons name="close" size={22} color={COLORS.slate} />
               </TouchableOpacity>
             </View>
 
             {changePassError && (
-              <View style={[styles.errorRow, { marginBottom: 12 }]}> 
+              <View style={[styles.errorRow, { marginBottom: 12 }]}>
                 <Ionicons name="alert-circle" size={18} color="#dc2626" />
-                <Text style={[styles.prefSubtitle, { color: '#dc2626', marginLeft: 6 }]}>{changePassError}</Text>
+                <Text style={[styles.prefSubtitle, { color: '#dc2626', marginLeft: 6 }]}>
+                  {changePassError}
+                </Text>
               </View>
             )}
 
             <View style={{ gap: 12 }}>
               <View>
-                <Text style={[styles.infoLabel, themeStyles.infoLabel]}>{copy.currentPassword}</Text>
+                <Text style={[styles.infoLabel, themeStyles.infoLabel]}>
+                  {copy.currentPassword}
+                </Text>
                 <View
                   style={{
                     borderWidth: 1,
@@ -403,15 +457,22 @@ export default function Profil() {
                     alignItems: 'center',
                   }}>
                   <TextInput
-                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text }]}
+                    style={[
+                      styles.infoValue,
+                      { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text },
+                    ]}
                     placeholder="••••••••"
                     placeholderTextColor={colors.muted}
                     secureTextEntry={!showCurrentPassword}
                     value={currentPassword}
                     onChangeText={setCurrentPassword}
                   />
-                  <TouchableOpacity onPress={() => setShowCurrentPassword(prev => !prev)}>
-                    <Ionicons name={showCurrentPassword ? 'eye-off' : 'eye'} size={20} color={COLORS.slate} />
+                  <TouchableOpacity onPress={() => setShowCurrentPassword((prev) => !prev)}>
+                    <Ionicons
+                      name={showCurrentPassword ? 'eye-off' : 'eye'}
+                      size={20}
+                      color={COLORS.slate}
+                    />
                   </TouchableOpacity>
                 </View>
               </View>
@@ -428,20 +489,29 @@ export default function Profil() {
                     alignItems: 'center',
                   }}>
                   <TextInput
-                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text }]}
+                    style={[
+                      styles.infoValue,
+                      { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text },
+                    ]}
                     placeholder="••••••••"
                     placeholderTextColor={colors.muted}
                     secureTextEntry={!showNewPassword}
                     value={newPassword}
                     onChangeText={setNewPassword}
                   />
-                  <TouchableOpacity onPress={() => setShowNewPassword(prev => !prev)}>
-                    <Ionicons name={showNewPassword ? 'eye-off' : 'eye'} size={20} color={COLORS.slate} />
+                  <TouchableOpacity onPress={() => setShowNewPassword((prev) => !prev)}>
+                    <Ionicons
+                      name={showNewPassword ? 'eye-off' : 'eye'}
+                      size={20}
+                      color={COLORS.slate}
+                    />
                   </TouchableOpacity>
                 </View>
               </View>
               <View>
-                <Text style={[styles.infoLabel, themeStyles.infoLabel]}>{copy.confirmPassword}</Text>
+                <Text style={[styles.infoLabel, themeStyles.infoLabel]}>
+                  {copy.confirmPassword}
+                </Text>
                 <View
                   style={{
                     borderWidth: 1,
@@ -453,23 +523,35 @@ export default function Profil() {
                     alignItems: 'center',
                   }}>
                   <TextInput
-                    style={[styles.infoValue, { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text }]}
+                    style={[
+                      styles.infoValue,
+                      { flex: 1, paddingHorizontal: 4, paddingVertical: 6, color: colors.text },
+                    ]}
                     placeholder="••••••••"
                     placeholderTextColor={colors.muted}
                     secureTextEntry={!showConfirmPassword}
                     value={confirmPassword}
                     onChangeText={setConfirmPassword}
                   />
-                  <TouchableOpacity onPress={() => setShowConfirmPassword(prev => !prev)}>
-                    <Ionicons name={showConfirmPassword ? 'eye-off' : 'eye'} size={20} color={COLORS.slate} />
+                  <TouchableOpacity onPress={() => setShowConfirmPassword((prev) => !prev)}>
+                    <Ionicons
+                      name={showConfirmPassword ? 'eye-off' : 'eye'}
+                      size={20}
+                      color={COLORS.slate}
+                    />
                   </TouchableOpacity>
                 </View>
               </View>
             </View>
 
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 18, gap: 12 }}>
+            <View
+              style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 18, gap: 12 }}>
               <TouchableOpacity
-                style={[styles.chip, themeStyles.chip, { paddingHorizontal: 14, paddingVertical: 10 }]}
+                style={[
+                  styles.chip,
+                  themeStyles.chip,
+                  { paddingHorizontal: 14, paddingVertical: 10 },
+                ]}
                 onPress={closeChangePassword}
                 disabled={changingPassword}>
                 <Text style={[styles.chipText, themeStyles.chipText]}>{copy.cancel}</Text>

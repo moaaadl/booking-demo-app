@@ -25,6 +25,7 @@ import axios from 'axios';
 import { BASE_URL } from 'env';
 import { getStyles, COLORS } from './Calendar.style';
 import { Toast } from '../ui/Toast';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
 
@@ -524,6 +525,7 @@ export default function Calendar() {
 
   return (
     <View style={styles.container}>
+      <BackgroundOrbs />
       <Toast
         visible={toastVisible && !modalVisible}
         message={toastMessage}
@@ -646,9 +648,7 @@ export default function Calendar() {
 
                 <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
-                    <View style={styles.sectionIcon}>
-                      <MaterialIcons name="wb-sunny" size={20} color={COLORS.gray500} />
-                    </View>
+                    <MaterialIcons name="wb-sunny" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.morning}</Text>
                   </View>
                   <ScrollView
@@ -677,9 +677,7 @@ export default function Calendar() {
 
                 <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
-                    <View style={styles.sectionIcon}>
-                      <MaterialIcons name="cloud-queue" size={20} color={COLORS.gray500} />
-                    </View>
+                    <MaterialIcons name="cloud-queue" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.afternoon}</Text>
                   </View>
                   <ScrollView
@@ -708,9 +706,7 @@ export default function Calendar() {
 
                 <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
-                    <View style={styles.sectionIcon}>
-                      <MaterialIcons name="spa" size={20} color={COLORS.gray500} />
-                    </View>
+                    <MaterialIcons name="spa" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.services}</Text>
                   </View>
                   <ScrollView
@@ -735,9 +731,7 @@ export default function Calendar() {
 
                 <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
-                    <View style={styles.sectionIcon}>
-                      <MaterialIcons name="person" size={20} color={COLORS.gray500} />
-                    </View>
+                    <MaterialIcons name="person" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.contactDetails}</Text>
                   </View>
 
