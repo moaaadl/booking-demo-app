@@ -17,6 +17,7 @@ import axios from 'axios';
 import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 export default function Login() {
   const router = useRouter();
@@ -89,6 +90,7 @@ export default function Login() {
 
   return (
     <SafeAreaView className="flex-1 bg-white">
+      <BackgroundOrbs />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
