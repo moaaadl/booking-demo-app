@@ -3,12 +3,14 @@ import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Info } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import { BackgroundOrbs } from 'components/BackgroundOrbs';
 
 export default function ResetPassword() {
   const router = useRouter();
 
   return (
     <SafeAreaView className="flex-1 bg-white px-6 py-4">
+      <BackgroundOrbs />
       {/* Logo - Absolute positioned at top */}
       <View className="absolute left-0 right-0 top-12 items-center">
         <Image
@@ -42,7 +44,7 @@ export default function ResetPassword() {
       {/* Button - Absolute positioned at bottom */}
       <View className="absolute bottom-8 left-6 right-6">
         <TouchableOpacity
-          onPress={() => router.replace('/Auth/')}
+          onPress={() => router.replace('/')}
           activeOpacity={0.9}
           className="w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-4 shadow-[#9322e2]/40 active:opacity-90">
           <Text className="text-center text-lg font-bold text-white">Retour à la connexion</Text>
