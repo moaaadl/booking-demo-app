@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -10,8 +10,11 @@ import {
   Dimensions,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import axios from 'axios';
 import { BASE_URL } from 'env';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -37,7 +40,49 @@ interface RequestItem {
   horaire_fin_demande_reservation: string;
 }
 
+const translations = {
+  Français: {
+    demandsTab: 'Demandes',
+    reservationsTab: 'Réservations',
+    empty: 'Aucune donnée trouvée.',
+    by: 'Par',
+    confirmTitle: 'Confirmation',
+    confirmMessage: 'Voulez-vous vraiment annuler ?',
+    confirmYes: 'Oui, Annuler',
+    confirmNo: 'Non',
+    alertError: 'Erreur',
+    alertFetch: 'Impossible de récupérer les données.',
+    alertCancelFail: "Echec de l'annulation.",
+    statusConfirmed: 'CONFIRMÉE',
+    statusRefused: 'REFUSÉE',
+    statusCancelled: 'ANNULÉE',
+    statusPending: 'EN ATTENTE',
+    cancel: 'Annuler',
+  },
+  English: {
+    demandsTab: 'Requests',
+    reservationsTab: 'Reservations',
+    empty: 'No data found.',
+    by: 'By',
+    confirmTitle: 'Confirmation',
+    confirmMessage: 'Do you really want to cancel?',
+    confirmYes: 'Yes, cancel',
+    confirmNo: 'No',
+    alertError: 'Error',
+    alertFetch: 'Unable to fetch data.',
+    alertCancelFail: 'Cancellation failed.',
+    statusConfirmed: 'CONFIRMED',
+    statusRefused: 'REFUSED',
+    statusCancelled: 'CANCELLED',
+    statusPending: 'PENDING',
+    cancel: 'Cancel',
+  },
+} as const;
+
 const Demande = () => {
+  const { colors } = useTheme();
+  const { language } = useLanguage();
+  const copy = translations[language];
   const [activeTab, setActiveTab] = useState('demands');
   const [requests, setRequests] = useState<RequestItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -50,7 +95,8 @@ const Demande = () => {
     if (!dateString) return '';
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('fr-FR', {
+      const locale = language === 'Français' ? 'fr-FR' : 'en-US';
+      return date.toLocaleDateString(locale, {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
@@ -63,9 +109,13 @@ const Demande = () => {
   const fetchData = async () => {
     try {
       const response = await axios.get(`${BASE_URL}/api/demands`);
-      setRequests(response.data);
+      const normalized = (response.data || []).map((item: any) => ({
+        ...item,
+        id_status_demande: Number(item.id_status_demande),
+      }));
+      setRequests(normalized);
     } catch (error) {
-      Alert.alert('Erreur', 'Impossible de récupérer les données.');
+      Alert.alert(copy.alertError, copy.alertFetch);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -76,16 +126,22 @@ const Demande = () => {
     fetchData();
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [language])
+  );
+
   const onRefresh = () => {
     setRefreshing(true);
     fetchData();
   };
 
   const handleAnnulerPress = async (id: number) => {
-    Alert.alert('Confirmation', 'Voulez-vous vraiment annuler ?', [
-      { text: 'Non', style: 'cancel' },
+    Alert.alert(copy.confirmTitle, copy.confirmMessage, [
+      { text: copy.confirmNo, style: 'cancel' },
       {
-        text: 'Oui, Annuler',
+        text: copy.confirmYes,
         style: 'destructive',
         onPress: async () => {
           try {
@@ -96,7 +152,7 @@ const Demande = () => {
               )
             );
           } catch (error) {
-            Alert.alert('Erreur', "Echec de l'annulation.");
+            Alert.alert(copy.alertError, copy.alertCancelFail);
           }
         },
       },
@@ -107,18 +163,18 @@ const Demande = () => {
     switch (statusId) {
       case 2:
         return {
-          label: 'CONFIRMÉ',
+          label: copy.statusConfirmed,
           bg: 'bg-green-100',
           text: 'text-green-700',
           dot: 'bg-green-500',
         };
       case 3:
-        return { label: 'REFUSÉE', bg: 'bg-red-100', text: 'text-red-700', dot: 'bg-red-500' };
+        return { label: copy.statusRefused, bg: 'bg-red-100', text: 'text-red-700', dot: 'bg-red-500' };
       case 4:
-        return { label: 'ANNULÉE', bg: 'bg-gray-100', text: 'text-gray-500', dot: 'bg-gray-400' };
+        return { label: copy.statusCancelled, bg: 'bg-gray-100', text: 'text-gray-500', dot: 'bg-gray-400' };
       default:
         return {
-          label: 'EN ATTENTE',
+          label: copy.statusPending,
           bg: 'bg-orange-100',
           text: 'text-orange-700',
           dot: 'bg-orange-500',
@@ -144,7 +200,9 @@ const Demande = () => {
       return (
         <View className="flex-1 items-center justify-center pt-20" style={{ width: SCREEN_WIDTH }}>
           <Ionicons name="file-tray-outline" size={65} color="#D1D5DB" />
-          <Text className="mt-4 text-xl text-gray-400">Aucune donnée trouvée.</Text>
+          <Text className="mt-4 text-xl" style={{ color: colors.subtext }}>
+            {copy.empty}
+          </Text>
         </View>
       );
     }
@@ -154,7 +212,7 @@ const Demande = () => {
         <ScrollView
           contentContainerStyle={{ padding: 16 }}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#9322e2']} />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} />
           }>
           {data.map((item) => {
             const status = getStatusInfo(item.id_status_demande);
@@ -162,20 +220,21 @@ const Demande = () => {
             return (
               <View
                 key={item.id_demande_reservation}
-                style={[shadowStyle, isCanceled && { opacity: 0.6 }]}
-                className="mb-4 rounded-2xl bg-white p-4">
+                style={[shadowStyle, isCanceled && { opacity: 0.6 }, { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }]}
+                className="mb-4 rounded-2xl p-4">
                 <View className="mb-1 flex-row items-center justify-between">
-                  <Text className="flex-1 text-lg font-bold text-gray-900">
+                  <Text className="flex-1 text-lg font-bold" style={{ color: colors.text }}>
                     {item.libelle_service.toUpperCase()}
                   </Text>
                   <Text
-                    className={`text-lg font-bold ${isCanceled ? 'text-gray-400' : 'text-[#36795cff]'}`}>
+                    className={`text-lg font-bold ${isCanceled ? 'text-gray-400' : ''}`}
+                    style={{ color: isCanceled ? colors.subtext : colors.accent }}>
                     {parseFloat(item.prix_service?.toString() || '0').toFixed(0)} DH
                   </Text>
                 </View>
                 <View className="mb-3 flex-row items-center">
-                  <Text className="text-sm font-medium text-gray-500">
-                    Par: {item.prenom_client_demande_reservation}{' '}
+                  <Text className="text-sm font-medium" style={{ color: colors.subtext }}>
+                    {copy.by}: {item.prenom_client_demande_reservation}{' '}
                     {item.nom_client_demande_reservation}
                   </Text>
                   <View className="mx-2 h-3 w-[1px] bg-gray-300" />
@@ -183,25 +242,29 @@ const Demande = () => {
                     {item.code_demande_reservation}
                   </Text>
                 </View>
-                <View className="mb-4 flex-row items-center rounded-xl border border-slate-100 bg-slate-50 p-3">
+                <View
+                  className="mb-4 flex-row items-center rounded-xl border p-3"
+                  style={{ borderColor: colors.border, backgroundColor: colors.surface }}>
                   <View className="mr-6 flex-row items-center">
                     <Ionicons
                       name="calendar"
                       size={14}
-                      color={isCanceled ? '#9ca3af' : '#9322e2'}
+                      color={isCanceled ? colors.subtext : colors.accent}
                     />
-                    <Text className="ml-2 text-xs font-semibold text-gray-700">
+                    <Text className="ml-2 text-xs font-semibold" style={{ color: colors.text }}>
                       {formatFrenchDate(item.date_demande_reservation)}
                     </Text>
                   </View>
                   <View className="flex-row items-center">
-                    <Ionicons name="time" size={14} color={isCanceled ? '#9ca3af' : '#9322e2'} />
-                    <Text className="ml-2 text-xs font-semibold text-gray-700">
+                    <Ionicons name="time" size={14} color={isCanceled ? colors.subtext : colors.accent} />
+                    <Text className="ml-2 text-xs font-semibold" style={{ color: colors.text }}>
                       {item.horaire_debut_demande_reservation.substring(0, 5)}
                     </Text>
                   </View>
                 </View>
-                <View className="flex-row items-center justify-between border-t border-gray-50 pt-3">
+                <View
+                  className="flex-row items-center justify-between border-t pt-3"
+                  style={{ borderColor: colors.border }}>
                   <View className={`flex-row items-center rounded-full px-3 py-1 ${status.bg}`}>
                     <Text className={`text-[10px] font-bold ${status.text}`}>{status.label}</Text>
                   </View>
@@ -209,7 +272,7 @@ const Demande = () => {
                     <Pressable
                       onPress={() => handleAnnulerPress(item.id_demande_reservation)}
                       className="rounded-full border border-red-100 bg-red-50 px-6 py-2">
-                      <Text className="text-xs font-bold text-red-500">Annuler</Text>
+                      <Text className="text-xs font-bold text-red-500">{copy.cancel}</Text>
                     </Pressable>
                   )}
                 </View>
@@ -222,24 +285,24 @@ const Demande = () => {
   };
 
   return (
-    <View className="flex-1 bg-gray-50 pt-14">
+    <View className="flex-1 pt-14" style={{ backgroundColor: colors.background }}>
       {/* Tab Switcher Header */}
       <View className="mb-4 px-4">
-        <View className="flex-row rounded-full bg-gray-200 p-1">
+        <View className="flex-row rounded-full p-1" style={{ backgroundColor: colors.border }}>
           <Pressable
             onPress={() => scrollToTab('demands')}
-            className={`flex-1 items-center rounded-full py-3 ${activeTab === 'demands' ? 'bg-[#9322e2]' : ''}`}>
-            <Text
-              className={`text-sm font-semibold ${activeTab === 'demands' ? 'text-white' : 'text-gray-500'}`}>
-              Demandes
+            className="flex-1 items-center rounded-full py-3"
+            style={{ backgroundColor: activeTab === 'demands' ? colors.accent : 'transparent' }}>
+            <Text className="text-sm font-semibold" style={{ color: activeTab === 'demands' ? '#fff' : colors.subtext }}>
+              {copy.demandsTab}
             </Text>
           </Pressable>
           <Pressable
             onPress={() => scrollToTab('reservations')}
-            className={`flex-1 items-center rounded-full py-3 ${activeTab === 'reservations' ? 'bg-[#9322e2]' : ''}`}>
-            <Text
-              className={`text-sm font-semibold ${activeTab === 'reservations' ? 'text-white' : 'text-gray-500'}`}>
-              Réservations
+            className="flex-1 items-center rounded-full py-3"
+            style={{ backgroundColor: activeTab === 'reservations' ? colors.accent : 'transparent' }}>
+            <Text className="text-sm font-semibold" style={{ color: activeTab === 'reservations' ? '#fff' : colors.subtext }}>
+              {copy.reservationsTab}
             </Text>
           </Pressable>
         </View>
@@ -247,7 +310,7 @@ const Demande = () => {
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator size="large" color="#9322e2" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : (
         <ScrollView

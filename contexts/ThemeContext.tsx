@@ -36,9 +36,9 @@ const lightColors: ThemeColors = {
 };
 
 const darkColors: ThemeColors = {
-  background: '#0b1220',
-  surface: '#0f172a',
-  card: '#111827',
+  background: '#000000',
+  surface: '#0a0a0a',
+  card: '#111111',
   border: '#1f2937',
   text: '#e5e7eb',
   subtext: '#cbd5e1',

@@ -246,11 +246,26 @@ export const styles = StyleSheet.create({
     color: COLORS.ink,
     fontWeight: '700',
   },
-  loadingRow: {
+  loadingOverlay: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 50 : 24,
+    alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    paddingHorizontal: 12,
     paddingVertical: 10,
+    borderRadius: 999,
+    shadowColor: '#111827',
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  loadingText: {
+    fontSize: 13,
+    color: COLORS.slate,
+    fontWeight: '600',
   },
   errorRow: {
     flexDirection: 'row',

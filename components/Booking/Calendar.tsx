@@ -4,7 +4,6 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-  useColorScheme,
   StatusBar,
   Modal,
   Animated,
@@ -25,6 +24,8 @@ import axios from 'axios';
 import { BASE_URL } from 'env';
 import { getStyles, COLORS } from './Calendar.style';
 import { Toast } from '../ui/Toast';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 LocaleConfig.locales['fr'] = {
   monthNames: [
@@ -59,14 +60,109 @@ LocaleConfig.locales['fr'] = {
   dayNamesShort: ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'],
   today: "Aujourd'hui",
 };
+LocaleConfig.locales['en'] = {
+  monthNames: [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ],
+  monthNamesShort: [
+    'Jan.',
+    'Feb.',
+    'Mar.',
+    'Apr.',
+    'May',
+    'Jun.',
+    'Jul.',
+    'Aug.',
+    'Sep.',
+    'Oct.',
+    'Nov.',
+    'Dec.',
+  ],
+  dayNames: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+  today: 'Today',
+};
 LocaleConfig.defaultLocale = 'fr';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+const translations = {
+  Français: {
+    headerTitle: 'Réserver une séance',
+    legendConfirmed: 'Confirmé',
+    legendPending: 'En attente',
+    legendUnavailable: 'Indisponible',
+    helperText: "Le formulaire de réservation apparaît après la sélection d'une date",
+    availableTitle: 'Les heures disponibles',
+    today: "aujourd'hui",
+    tomorrow: 'demain',
+    onDate: 'le',
+    morning: 'Matin',
+    afternoon: 'Après-midi',
+    scrollHelper: 'Pivoter la liste pour voir plus des heures disponibles',
+    services: 'Services',
+    contacts: 'Coordonnées',
+    lastName: 'Nom',
+    firstName: 'Prénom',
+    phone: 'Téléphone',
+    placeholderLast: 'Votre nom',
+    placeholderFirst: 'Votre prénom',
+    placeholderPhone: '6 00 00 00 00',
+    infoDate: 'Date & Heure',
+    infoService: 'Service',
+    confirm: 'Confirmer la réservation',
+    toastSuccess: 'Votre demande de réservation a été envoyée avec succès.',
+    toastError: 'Une erreur est survenue lors de la réservation.',
+  },
+  English: {
+    headerTitle: 'Book a session',
+    legendConfirmed: 'Confirmed',
+    legendPending: 'Pending',
+    legendUnavailable: 'Unavailable',
+    helperText: 'The booking form appears after selecting a date',
+    availableTitle: 'Available times',
+    today: 'today',
+    tomorrow: 'tomorrow',
+    onDate: 'on',
+    morning: 'Morning',
+    afternoon: 'Afternoon',
+    scrollHelper: 'Scroll the list to see more available times',
+    services: 'Services',
+    contacts: 'Contact info',
+    lastName: 'Last name',
+    firstName: 'First name',
+    phone: 'Phone',
+    placeholderLast: 'Your last name',
+    placeholderFirst: 'Your first name',
+    placeholderPhone: '600000000',
+    infoDate: 'Date & Time',
+    infoService: 'Service',
+    confirm: 'Confirm booking',
+    toastSuccess: 'Your booking request was sent successfully.',
+    toastError: 'An error occurred while booking.',
+  },
+} as const;
+
 export default function Calendar() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
+  const { colors, isDark } = useTheme();
+  const { language } = useLanguage();
+  const copy = translations[language];
   const styles = getStyles(isDark);
+
+  useEffect(() => {
+    LocaleConfig.defaultLocale = language === 'Français' ? 'fr' : 'en';
+  }, [language]);
 
   const today = new Date().toISOString().split('T')[0];
   const tomorrowDate = new Date();
@@ -428,7 +524,7 @@ export default function Calendar() {
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Réserver une séance</Text>
+        <Text style={styles.headerTitle}>{copy.headerTitle}</Text>
       </View>
 
       <ScrollView
@@ -440,7 +536,7 @@ export default function Calendar() {
             current={today}
             minDate={today}
             firstDay={1}
-            key={isDark ? 'dark' : 'light'}
+            key={`${language}-${isDark ? 'dark' : 'light'}`}
             onDayPress={(day) => openModal(day.dateString)}
             markingType={'multi-dot'}
             markedDates={getMarkedDates()}
@@ -470,11 +566,11 @@ export default function Calendar() {
           <View style={styles.legendContainer}>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: '#57d53b' }]} />
-              <Text style={styles.legendText}>Confirmé</Text>
+              <Text style={styles.legendText}>{copy.legendConfirmed}</Text>
             </View>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: '#FFA500' }]} />
-              <Text style={styles.legendText}>En attente</Text>
+              <Text style={styles.legendText}>{copy.legendPending}</Text>
             </View>
             <View style={styles.legendItem}>
               <View
@@ -483,14 +579,12 @@ export default function Calendar() {
                   { backgroundColor: isDark ? COLORS.gray700 : COLORS.gray200 },
                 ]}
               />
-              <Text style={styles.legendText}>Indisponible</Text>
+              <Text style={styles.legendText}>{copy.legendUnavailable}</Text>
             </View>
           </View>
         </View>
 
-        <Text style={styles.helperText}>
-          Le formulaire de réservation apparaît après la sélection d'une date
-        </Text>
+        <Text style={styles.helperText}>{copy.helperText}</Text>
       </ScrollView>
 
       <Modal

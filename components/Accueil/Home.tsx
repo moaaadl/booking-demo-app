@@ -7,7 +7,7 @@ import {
   Pressable,
   ActivityIndicator,
 } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bell, Calendar, Sparkles, ArrowRight, CalendarDays } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,6 +16,8 @@ import axios from 'axios';
 import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import NotificationsModal from '../../components/Notifications/NotificationsModal';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const shadowStyle = {
   elevation: 4,
@@ -25,8 +27,34 @@ const shadowStyle = {
   shadowRadius: 8,
 };
 
+const translations = {
+  Français: {
+    greetingSmall: 'Bonjour,',
+    ctaTitle: 'Self-Care Time',
+    ctaSubtitle: 'Prête pour votre transformation ?',
+    sectionTitle: 'Mes Demandes',
+    viewAll: 'Voir tout',
+    emptyTitle: 'Aucune demande',
+    statusConfirmed: 'CONFIRMÉ',
+    statusPending: 'EN ATTENTE',
+  },
+  English: {
+    greetingSmall: 'Hello,',
+    ctaTitle: 'Self-Care Time',
+    ctaSubtitle: 'Ready for your transformation?',
+    sectionTitle: 'My Requests',
+    viewAll: 'See all',
+    emptyTitle: 'No requests yet',
+    statusConfirmed: 'CONFIRMED',
+    statusPending: 'PENDING',
+  },
+} as const;
+
 export default function Home() {
   const router = useRouter();
+  const { colors, isDark } = useTheme();
+  const { language } = useLanguage();
+  const copy = translations[language];
   const [firstName, setFirstName] = useState('Invité');
   const [isNotificationsVisible, setIsNotificationsVisible] = useState(false);
   const [demands, setDemands] = useState([]);
@@ -63,28 +91,42 @@ export default function Home() {
     initializeHome();
   }, []);
 
-  const formatShortDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
-  };
+  const formatShortDate = useMemo(
+    () => (dateString: string) => {
+      const date = new Date(dateString);
+      const locale = language === 'Français' ? 'fr-FR' : 'en-US';
+      return date.toLocaleDateString(locale, { day: '2-digit', month: 'short' });
+    },
+    [language]
+  );
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
-      <StatusBar barStyle="dark-content" />
+    <SafeAreaView className="flex-1" style={{ backgroundColor: colors.background }}>
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       {/* --- HEADER --- */}
-      <View className="flex-row items-center justify-between px-6 py-4">
+      <View
+        className="flex-row items-center justify-between px-6 py-4"
+        style={{ backgroundColor: colors.surface }}>
         <View>
-          <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">
-            Bonjour,
+          <Text
+            className="text-xs font-bold uppercase tracking-widest"
+            style={{ color: colors.subtext }}>
+            {copy.greetingSmall}
           </Text>
-          <Text className="text-4xl font-black text-gray-900">{firstName}</Text>
+          <Text className="text-4xl font-black" style={{ color: colors.text }}>
+            {firstName}
+          </Text>
         </View>
         <Pressable
           onPress={() => setIsNotificationsVisible(true)}
-          className="h-12 w-12 items-center justify-center rounded-2xl bg-gray-100">
-          <Bell size={25} color="#160e1b" />
-          <View className="absolute right-3 top-3 h-3 w-3 rounded-full border-2 border-white bg-[#8CC63F]" />
+          className="h-12 w-12 items-center justify-center rounded-2xl"
+          style={{ backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border }}>
+          <Bell size={25} color={colors.text} />
+          <View
+            className="absolute right-3 top-3 h-3 w-3 rounded-full border-2"
+            style={{ borderColor: colors.card, backgroundColor: '#8CC63F' }}
+          />
         </Pressable>
       </View>
 
@@ -98,24 +140,28 @@ export default function Home() {
         <Pressable
           onPress={() => router.push('/(tabs)/reserver')}
           style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.98 : 1 }] }, shadowStyle]}
-          className="mt-4 overflow-hidden rounded-[24px] bg-[#160e1b]">
+          className="mt-4 overflow-hidden rounded-[24px]"
+          style={{ backgroundColor: colors.card }}>
           <View className="relative h-52 w-full">
             <Image
               source={require('../../assets/1-Dungrw_R.png')}
               className="h-full w-full opacity-80"
               resizeMode="cover"
             />
-            <LinearGradient
-              colors={['transparent', '#160e1b']}
-              className="absolute bottom-0 left-0 right-0 h-32"
-            />
+            <LinearGradient colors={['transparent', colors.card]} className="absolute bottom-0 left-0 right-0 h-32" />
             <View className="absolute bottom-6 left-6 right-6 flex-row items-end justify-between">
               <View>
-                <Text className="text-2xl font-bold text-white">Self-Care Time</Text>
-                <Text className="text-sm text-gray-400">Prête pour votre transformation ?</Text>
+                <Text className="text-2xl font-bold" style={{ color: colors.text }}>
+                  {copy.ctaTitle}
+                </Text>
+                <Text className="text-sm" style={{ color: colors.subtext }}>
+                  {copy.ctaSubtitle}
+                </Text>
               </View>
-              <View className="h-14 w-14 items-center justify-center rounded-2xl bg-[#9322e2]">
-                <ArrowRight size={28} color="white" />
+              <View
+                className="h-14 w-14 items-center justify-center rounded-2xl"
+                style={{ backgroundColor: colors.accent }}>
+                <ArrowRight size={28} color={isDark ? '#0f172a' : 'white'} />
               </View>
             </View>
           </View>
@@ -124,9 +170,13 @@ export default function Home() {
         {/* --- RECENT ACTIVITY SECTION --- */}
         <View className="mt-8">
           <View className="mb-4 flex-row items-center justify-between">
-            <Text className="text-lg font-bold text-gray-900">Mes Demandes</Text>
+            <Text className="text-lg font-bold" style={{ color: colors.text }}>
+              {copy.sectionTitle}
+            </Text>
             <Pressable onPress={() => router.push('/(tabs)/demande')}>
-              <Text className="text-xs font-bold text-[#9322e2]">Voir tout</Text>
+              <Text className="text-xs font-bold" style={{ color: colors.accent }}>
+                {copy.viewAll}
+              </Text>
             </Pressable>
           </View>
 
@@ -136,33 +186,37 @@ export default function Home() {
             demands.slice(0, 3).map((item: any) => (
               <View
                 key={item.id_demande_reservation}
-                style={shadowStyle}
-                className="mb-3 flex-row items-center rounded-3xl border border-gray-100 bg-white p-5">
-                <View className="h-14 w-14 items-center justify-center rounded-2xl bg-purple-50">
-                  <Sparkles size={20} color="#9322e2" />
+                style={[shadowStyle, { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1 }]}
+                className="mb-3 flex-row items-center rounded-3xl p-5">
+                <View
+                  className="h-14 w-14 items-center justify-center rounded-2xl"
+                  style={{ backgroundColor: isDark ? colors.border : '#f3e8ff' }}>
+                  <Sparkles size={20} color={colors.accent} />
                 </View>
 
                 <View className="ml-4 flex-1">
-                  <Text className="font-bold text-gray-900" numberOfLines={1}>
+                  <Text className="font-bold" numberOfLines={1} style={{ color: colors.text }}>
                     {item.libelle_service}
                   </Text>
                   <View className="mt-1 flex-row items-center">
-                    <Calendar size={12} color="#9ca3af" />
-                    <Text className="ml-1 text-[11px] text-gray-500">
+                    <Calendar size={12} color={colors.subtext} />
+                    <Text className="ml-1 text-[11px]" style={{ color: colors.subtext }}>
                       {formatShortDate(item.date_demande_reservation)}
                     </Text>
                   </View>
                 </View>
 
                 <View className="items-end">
-                  <Text className="font-black text-[#9322e2]">
+                  <Text className="font-black" style={{ color: colors.accent }}>
                     {parseFloat(item.prix_service || 0).toFixed(0)} DH
                   </Text>
                   <View
-                    className={`mt-1 rounded-md px-2 py-0.5 ${item.id_status_demande === 2 ? 'bg-green-100' : 'bg-orange-100'}`}>
+                    className="mt-1 rounded-md px-2 py-0.5"
+                    style={{ backgroundColor: item.id_status_demande === 2 ? '#d1fae5' : '#ffedd5' }}>
                     <Text
-                      className={`text-[8px] font-bold ${item.id_status_demande === 2 ? 'text-green-600' : 'text-orange-600'}`}>
-                      {item.id_status_demande === 2 ? 'CONFIRMÉ' : 'EN ATTENTE'}
+                      className="text-[8px] font-bold"
+                      style={{ color: item.id_status_demande === 2 ? '#15803d' : '#c2410c' }}>
+                      {item.id_status_demande === 2 ? copy.statusConfirmed : copy.statusPending}
                     </Text>
                   </View>
                 </View>
@@ -170,8 +224,10 @@ export default function Home() {
             ))
           ) : (
             <View className="items-center rounded-3xl border border-dashed border-gray-200 p-8">
-              <CalendarDays size={40} color="#D1D5DB" />
-              <Text className="mt-2 text-sm font-medium text-gray-400">Aucune demande</Text>
+              <CalendarDays size={40} color={colors.subtext} />
+              <Text className="mt-2 text-sm font-medium" style={{ color: colors.subtext }}>
+                {copy.emptyTitle}
+              </Text>
             </View>
           )}
         </View>

@@ -2,10 +2,19 @@ import { Tabs } from 'expo-router';
 import { Home, Calendar, User, ClipboardList } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { language } = useLanguage();
+
+  const labels = {
+    home: language === 'Français' ? 'Accueil' : 'Home',
+    book: language === 'Français' ? 'Réserver' : 'Book',
+    requests: language === 'Français' ? 'Demandes' : 'Requests',
+    profile: language === 'Français' ? 'Profil' : 'Profile',
+  };
 
   return (
     <Tabs
@@ -30,28 +39,28 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: 'Accueil',
+          title: labels.home,
           tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="reserver"
         options={{
-          title: 'Réserver',
+          title: labels.book,
           tabBarIcon: ({ color, size }) => <Calendar size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="demande"
         options={{
-          title: 'Demandes',
+          title: labels.requests,
           tabBarIcon: ({ color, size }) => <ClipboardList size={size} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profil',
+          title: labels.profile,
           tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
         }}
       />

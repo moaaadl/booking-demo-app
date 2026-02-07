@@ -9,6 +9,8 @@ import {
   Modal,
   ActivityIndicator,
   TextInput,
+  Pressable,
+  StyleSheet,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
@@ -176,6 +178,15 @@ export default function Profil() {
       setChangePassError(language === 'Français' ? 'Tous les champs sont requis' : 'All fields are required');
       return;
     }
+    const passwordValid = newPassword.length >= 6 && /[A-Z]/.test(newPassword) && /[0-9]/.test(newPassword);
+    if (!passwordValid) {
+      setChangePassError(
+        language === 'Français'
+          ? 'Le mot de passe doit contenir au moins 6 caractères, une majuscule et un chiffre'
+          : 'Password must have at least 6 characters, one uppercase letter, and one number'
+      );
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setChangePassError(language === 'Français' ? 'Les mots de passe ne correspondent pas' : 'Passwords do not match');
       return;
@@ -211,15 +222,16 @@ export default function Profil() {
     <View style={[styles.screen, themeStyles.screen]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
+      {isLoading && (
+        <View pointerEvents="none" style={[styles.loadingOverlay, { backgroundColor: colors.card }]}> 
+          <ActivityIndicator color={COLORS.violet} size="small" />
+          <Text style={[styles.loadingText, themeStyles.subText]}>
+            {language === 'Français' ? 'Chargement...' : 'Loading...'}
+          </Text>
+        </View>
+      )}
+
       <ScrollView contentContainerStyle={[styles.container, themeStyles.container]} showsVerticalScrollIndicator={false}>
-        {isLoading && (
-          <View style={styles.loadingRow}>
-            <ActivityIndicator color={COLORS.violet} size="small" />
-            <Text style={[styles.prefSubtitle, themeStyles.subText]}>
-              {language === 'Français' ? 'Chargement...' : 'Loading...'}
-            </Text>
-          </View>
-        )}
         {loadError && !isLoading && (
           <View style={styles.errorRow}>
             <Ionicons name="alert-circle" size={18} color="#dc2626" />
@@ -345,6 +357,7 @@ export default function Profil() {
 
       <Modal visible={detailsVisible} transparent animationType="slide" onRequestClose={() => setDetailsVisible(false)}>
         <View style={styles.modalOverlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setDetailsVisible(false)} />
           <View style={[styles.modalCard, themeStyles.modalCard]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, themeStyles.modalTitle]}>{copy.modalTitle}</Text>
@@ -374,6 +387,7 @@ export default function Profil() {
         animationType="slide"
         onRequestClose={closeChangePassword}>
         <View style={styles.modalOverlay}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={closeChangePassword} />
           <View style={[styles.modalCard, themeStyles.modalCard]}>
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, themeStyles.modalTitle]}>{copy.changePasswordTitle}</Text>
@@ -439,6 +453,11 @@ export default function Profil() {
                     <Ionicons name={showNewPassword ? 'eye-off' : 'eye'} size={20} color={COLORS.slate} />
                   </TouchableOpacity>
                 </View>
+                <Text style={[styles.prefSubtitle, { marginTop: 4 }, themeStyles.subText]}>
+                  {language === 'Français'
+                    ? 'Min. 6 caractères, 1 majuscule, 1 chiffre'
+                    : 'Min. 6 chars, 1 uppercase, 1 number'}
+                </Text>
               </View>
               <View>
                 <Text style={[styles.infoLabel, themeStyles.infoLabel]}>{copy.confirmPassword}</Text>
