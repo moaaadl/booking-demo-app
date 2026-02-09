@@ -185,7 +185,7 @@ export default function Profil() {
   // Helper for text colors based on theme
   const textColor = isDark ? '#F1F5F9' : '#1E293B';
   const subTextColor = isDark ? '#94A3B8' : '#64748B';
-  const cardBg = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(255, 255, 255, 0.85)';
+  const cardBg = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(255, 255, 255)';
   const glassBorder = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.6)';
 
   return (
@@ -389,7 +389,6 @@ export default function Profil() {
         </ScrollView>
       )}
 
-      {/* --- MODAL: PROFILE DETAILS --- */}
       {/* --- MODAL: PROFILE DETAILS --- */}
       <Modal
         visible={detailsVisible}
@@ -634,7 +633,7 @@ const localStyles = StyleSheet.create({
   },
   avatarContainer: {
     padding: 3,
-    backgroundColor: '#fff',
+    backgroundColor: 'transparent',
     borderRadius: 50,
     marginRight: 15,
   },
