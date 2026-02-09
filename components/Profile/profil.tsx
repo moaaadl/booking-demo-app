@@ -390,141 +390,159 @@ export default function Profil() {
       )}
 
       {/* --- MODAL: PROFILE DETAILS --- */}
+      {/* --- MODAL: PROFILE DETAILS --- */}
       <Modal
         visible={detailsVisible}
         transparent
         animationType="fade"
         onRequestClose={() => setDetailsVisible(false)}>
-        <View style={localStyles.modalOverlay}>
-          <View
-            style={[localStyles.modalContent, { backgroundColor: isDark ? '#1e293b' : '#fff' }]}>
+        {/* This TouchableOpacity creates the "Close on click outside" effect */}
+        <TouchableOpacity
+          style={localStyles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setDetailsVisible(false)}>
+          {/* This Pressable prevents the click from bubbling up and closing the modal when you click inside the content */}
+          <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
             <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 20,
-              }}>
-              <Text style={{ fontSize: 20, fontWeight: '900', color: textColor }}>
-                {copy.modalTitle}
-              </Text>
-              <TouchableOpacity onPress={() => setDetailsVisible(false)} style={{ padding: 5 }}>
-                <Ionicons name="close" size={24} color={subTextColor} />
-              </TouchableOpacity>
-            </View>
+              style={[localStyles.modalContent, { backgroundColor: isDark ? '#1e293b' : '#fff' }]}>
+              <View style={{ alignItems: 'center', marginBottom: 10 }}>
+                <View
+                  style={{
+                    width: 40,
+                    height: 4,
+                    borderRadius: 2,
+                    backgroundColor: isDark ? '#334155' : '#e2e8f0',
+                  }}
+                />
+              </View>
 
-            <View style={{ gap: 16 }}>
-              <InfoRow label={copy.lastName} value={profile?.lastName} isDark={isDark} />
-              <InfoRow label={copy.firstName} value={profile?.firstName} isDark={isDark} />
-              <InfoRow label={copy.phone} value={profile?.phone} isDark={isDark} />
+              <View style={localStyles.modalHeader}>
+                <Text style={{ fontSize: 20, fontWeight: '900', color: textColor }}>
+                  {copy.modalTitle}
+                </Text>
+                <TouchableOpacity onPress={() => setDetailsVisible(false)}>
+                  <Ionicons name="close" size={24} color={subTextColor} />
+                </TouchableOpacity>
+              </View>
+
+              <View style={{ gap: 16 }}>
+                <InfoRow label={copy.lastName} value={profile?.lastName} isDark={isDark} />
+                <InfoRow label={copy.firstName} value={profile?.firstName} isDark={isDark} />
+                <InfoRow label={copy.phone} value={profile?.phone} isDark={isDark} />
+              </View>
             </View>
-          </View>
-        </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
       </Modal>
 
       {/* --- MODAL: CHANGE PASSWORD --- */}
       <Modal
         visible={changePassVisible}
         transparent
-        animationType="slide"
+        animationType="fade"
         onRequestClose={() => setChangePassVisible(false)}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={localStyles.modalOverlay}>
-          <View
-            style={[
-              localStyles.modalContent,
-              { backgroundColor: isDark ? '#1e293b' : '#fff', paddingBottom: 40 },
-            ]}>
-            {/* Modal Handle */}
-            <View style={{ alignItems: 'center', marginBottom: 20 }}>
+        <TouchableOpacity
+          style={localStyles.modalOverlay}
+          activeOpacity={1}
+          onPress={() => setChangePassVisible(false)}>
+          <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
+            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
               <View
-                style={{
-                  width: 40,
-                  height: 4,
-                  borderRadius: 2,
-                  backgroundColor: isDark ? '#334155' : '#e2e8f0',
-                }}
-              />
-            </View>
+                style={[
+                  localStyles.modalContent,
+                  { backgroundColor: isDark ? '#1e293b' : '#fff', paddingBottom: 40 },
+                ]}>
+                {/* Modal Handle */}
+                <View style={{ alignItems: 'center', marginBottom: 20 }}>
+                  <View
+                    style={{
+                      width: 40,
+                      height: 4,
+                      borderRadius: 2,
+                      backgroundColor: isDark ? '#334155' : '#e2e8f0',
+                    }}
+                  />
+                </View>
 
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 20,
-              }}>
-              <Text style={{ fontSize: 20, fontWeight: '900', color: textColor }}>
-                {copy.changePasswordTitle}
-              </Text>
-              <TouchableOpacity onPress={() => setChangePassVisible(false)}>
-                <Ionicons name="close" size={24} color={subTextColor} />
-              </TouchableOpacity>
-            </View>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    marginBottom: 20,
+                  }}>
+                  <Text style={{ fontSize: 20, fontWeight: '900', color: textColor }}>
+                    {copy.changePasswordTitle}
+                  </Text>
+                  <TouchableOpacity onPress={() => setChangePassVisible(false)}>
+                    <Ionicons name="close" size={24} color={subTextColor} />
+                  </TouchableOpacity>
+                </View>
 
-            <View style={{ gap: 15 }}>
-              <PassInput
-                label={copy.currentPassword}
-                val={passForm.current}
-                setVal={(t: any) => setPassForm((p) => ({ ...p, current: t }))}
-                visible={showPass.current}
-                toggle={() => setShowPass((p) => ({ ...p, current: !p.current }))}
-                isDark={isDark}
-              />
-              <PassInput
-                label={copy.newPassword}
-                val={passForm.new}
-                setVal={(t: any) => setPassForm((p) => ({ ...p, new: t }))}
-                visible={showPass.new}
-                toggle={() => setShowPass((p) => ({ ...p, new: !p.new }))}
-                isDark={isDark}
-              />
-              <PassInput
-                label={copy.confirmPassword}
-                val={passForm.confirm}
-                setVal={(t: any) => setPassForm((p) => ({ ...p, confirm: t }))}
-                visible={showPass.confirm}
-                toggle={() => setShowPass((p) => ({ ...p, confirm: !p.confirm }))}
-                isDark={isDark}
-              />
-            </View>
+                <View style={{ gap: 15 }}>
+                  <PassInput
+                    label={copy.currentPassword}
+                    val={passForm.current}
+                    setVal={(t: any) => setPassForm((p) => ({ ...p, current: t }))}
+                    visible={showPass.current}
+                    toggle={() => setShowPass((p) => ({ ...p, current: !p.current }))}
+                    isDark={isDark}
+                  />
+                  <PassInput
+                    label={copy.newPassword}
+                    val={passForm.new}
+                    setVal={(t: any) => setPassForm((p) => ({ ...p, new: t }))}
+                    visible={showPass.new}
+                    toggle={() => setShowPass((p) => ({ ...p, new: !p.new }))}
+                    isDark={isDark}
+                  />
+                  <PassInput
+                    label={copy.confirmPassword}
+                    val={passForm.confirm}
+                    setVal={(t: any) => setPassForm((p) => ({ ...p, confirm: t }))}
+                    visible={showPass.confirm}
+                    toggle={() => setShowPass((p) => ({ ...p, confirm: !p.confirm }))}
+                    isDark={isDark}
+                  />
+                </View>
 
-            <View style={{ flexDirection: 'row', gap: 15, marginTop: 25 }}>
-              <TouchableOpacity
-                onPress={() => setChangePassVisible(false)}
-                style={{
-                  flex: 1,
-                  padding: 16,
-                  borderRadius: 16,
-                  backgroundColor: isDark ? '#334155' : '#f1f5f9',
-                  alignItems: 'center',
-                }}>
-                <Text style={{ fontWeight: '700', color: subTextColor }}>{copy.cancel}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                onPress={handleChangePassword}
-                disabled={changingPassword}
-                style={{
-                  flex: 1,
-                  padding: 16,
-                  borderRadius: 16,
-                  backgroundColor: COLORS.violet,
-                  alignItems: 'center',
-                  shadowColor: COLORS.violet,
-                  shadowOpacity: 0.3,
-                  shadowOffset: { width: 0, height: 4 },
-                  shadowRadius: 8,
-                }}>
-                {changingPassword ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={{ fontWeight: '700', color: '#fff' }}>{copy.save}</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
+                <View style={{ flexDirection: 'row', gap: 15, marginTop: 25 }}>
+                  <TouchableOpacity
+                    onPress={() => setChangePassVisible(false)}
+                    style={{
+                      flex: 1,
+                      padding: 16,
+                      borderRadius: 16,
+                      backgroundColor: isDark ? '#334155' : '#f1f5f9',
+                      alignItems: 'center',
+                    }}>
+                    <Text style={{ fontWeight: '700', color: subTextColor }}>{copy.cancel}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={handleChangePassword}
+                    disabled={changingPassword}
+                    style={{
+                      flex: 1,
+                      padding: 16,
+                      borderRadius: 16,
+                      backgroundColor: COLORS.violet,
+                      alignItems: 'center',
+                      shadowColor: COLORS.violet,
+                      shadowOpacity: 0.3,
+                      shadowOffset: { width: 0, height: 4 },
+                      shadowRadius: 8,
+                    }}>
+                    {changingPassword ? (
+                      <ActivityIndicator color="#fff" />
+                    ) : (
+                      <Text style={{ fontWeight: '700', color: '#fff' }}>{copy.save}</Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </KeyboardAvoidingView>
+          </TouchableOpacity>
+        </TouchableOpacity>
       </Modal>
     </View>
   );
@@ -607,6 +625,12 @@ const localStyles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 10,
     elevation: 2,
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
   },
   avatarContainer: {
     padding: 3,
