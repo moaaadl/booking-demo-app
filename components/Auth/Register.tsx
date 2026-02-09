@@ -21,11 +21,11 @@ import { BackgroundOrbs } from 'components/BackgroundOrbs';
 export default function Register() {
   const router = useRouter();
 
-  const [nom, setNom] = useState('momo');
-  const [prenom, setPrenom] = useState('momo');
-  const [telephone, setTelephone] = useState('711111111');
-  const [password, setPassword] = useState('Momo11');
-  const [confirmPassword, setConfirmPassword] = useState('Momo11');
+  const [nom, setNom] = useState('');
+  const [prenom, setPrenom] = useState('');
+  const [telephone, setTelephone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
