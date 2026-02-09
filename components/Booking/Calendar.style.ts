@@ -25,7 +25,6 @@ export const getStyles = (isDark: boolean) =>
   StyleSheet.create({
     container: {
       flex: 1,
-      paddingTop: 30,
       backgroundColor: isDark ? COLORS.backgroundDark : COLORS.backgroundLight,
     },
     header: {
@@ -68,7 +67,7 @@ export const getStyles = (isDark: boolean) =>
       paddingHorizontal: 24,
       marginHorizontal: 5,
       paddingTop: 16,
-      marginTop: 80,
+      marginTop: 45,
       marginBottom: 16,
       paddingBottom: 24,
       shadowColor: '#000',

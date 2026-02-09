@@ -23,8 +23,8 @@ export default function Login() {
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
 
-  const [phone, setPhone] = useState('');
-  const [password, setPassword] = useState('');
+  const [phone, setPhone] = useState('711111116');
+  const [password, setPassword] = useState('Momo11');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -66,7 +66,7 @@ export default function Login() {
         }
         router.replace('/(tabs)/home');
       } else if (response.data.message) {
-         router.replace('/(tabs)/home');
+        router.replace('/(tabs)/home');
       }
     } catch (err: any) {
       if (err.response && err.response.data) {

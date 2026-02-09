@@ -257,6 +257,15 @@ const Demande = () => {
 
   return (
     <View className="flex-1 bg-gray-50 pt-14">
+      <View className="px-6 py-4">
+        <View>
+          <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">Mes</Text>
+          <Text className="text-4xl font-black text-gray-900">
+            {activeTab === 'demands' ? 'Demandes' : 'Réservations'}
+          </Text>
+        </View>
+      </View>
+
       {/* Tab Switcher Header */}
       <View className="mb-4 px-4">
         <View className="flex-row rounded-full bg-gray-200 p-1">
