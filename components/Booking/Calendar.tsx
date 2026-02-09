@@ -540,7 +540,7 @@ export default function Calendar() {
           <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">
             Nouvelle
           </Text>
-          <Text className="text-4xl font-black text-gray-900">Réservation</Text>
+          <Text className={`text-4xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Réservation</Text>
         </View>
       </View>
 
