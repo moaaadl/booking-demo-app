@@ -39,13 +39,13 @@ export const BackgroundOrbs = () => {
           translateX: width,
           translateY: height * 0.8,
           scale: 1.2,
-          opacity: 0.03,
+          opacity: 0.06,
         }}
         animate={{
           translateX: -50,
           translateY: height * 0.2,
           scale: 2.5,
-          opacity: 0.08,
+          opacity: 0.12,
         }}
         transition={{
           type: 'timing',
@@ -65,6 +65,5 @@ const styles = StyleSheet.create({
     width: 400,
     height: 400,
     borderRadius: 200,
-    filter: [{ blur: 110 }],
   },
 });

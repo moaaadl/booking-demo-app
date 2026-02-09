@@ -524,7 +524,7 @@ export default function Calendar() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} className="pt-14">
       <BackgroundOrbs />
       <Toast
         visible={toastVisible && !modalVisible}
@@ -535,8 +535,13 @@ export default function Calendar() {
 
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t.bookSession}</Text>
+      <View className="flex-row items-center justify-between px-6 py-4 pt-4">
+        <View className="">
+          <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">
+            Nouvelle
+          </Text>
+          <Text className="text-4xl font-black text-gray-900">Réservation</Text>
+        </View>
       </View>
 
       <ScrollView
@@ -646,7 +651,7 @@ export default function Calendar() {
                       : `${t.on} ${selectedDay}`}
                 </Text>
 
-                <View style={{ marginBottom: 24 }}>
+                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="wb-sunny" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.morning}</Text>
@@ -673,7 +678,9 @@ export default function Calendar() {
                   </Text>
                 </View>
 
-                <View style={{ marginBottom: 24 }}>
+                <View style={styles.sectionDivider} />
+
+                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="cloud-queue" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.afternoon}</Text>
@@ -700,7 +707,9 @@ export default function Calendar() {
                   </Text>
                 </View>
 
-                <View style={{ marginBottom: 24 }}>
+                <View style={styles.sectionDivider} />
+
+                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="spa" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.services}</Text>
@@ -723,7 +732,9 @@ export default function Calendar() {
                   <Text style={styles.scrollHelperText}>{t.swipeServices}</Text>
                 </View>
 
-                <View style={{ marginBottom: 24 }}>
+                <View style={styles.sectionDivider} />
+
+                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="person" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.contactDetails}</Text>
@@ -733,7 +744,7 @@ export default function Calendar() {
                     <View style={[styles.inputContainer, { flex: 1 }]}>
                       <Text style={styles.inputLabel}>{t.lastName}</Text>
                       <TextInput
-                        style={styles.textInput}
+                        style={[styles.textInput, nom.trim() && styles.inputSuccess]}
                         placeholder={t.lastNamePlaceholder}
                         placeholderTextColor={COLORS.gray400}
                         value={nom}
@@ -744,7 +755,7 @@ export default function Calendar() {
                     <View style={[styles.inputContainer, { flex: 1 }]}>
                       <Text style={styles.inputLabel}>{t.firstName}</Text>
                       <TextInput
-                        style={styles.textInput}
+                        style={[styles.textInput, prenom.trim() && styles.inputSuccess]}
                         placeholder={t.firstNamePlaceholder}
                         placeholderTextColor={COLORS.gray400}
                         value={prenom}
@@ -752,6 +763,8 @@ export default function Calendar() {
                       />
                     </View>
                   </View>
+
+                  <View style={styles.sectionDivider} />
 
                   <View style={styles.inputContainer}>
                     <Text style={styles.inputLabel}>{t.phone}</Text>

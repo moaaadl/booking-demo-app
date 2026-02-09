@@ -72,7 +72,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value = useMemo(
-    () => ({ theme, isDark: theme === 'dark', colors: theme === 'dark' ? darkColors : lightColors, setTheme, toggleTheme }),
+    () => ({
+      theme,
+      isDark: theme === 'dark',
+      colors: theme === 'dark' ? darkColors : lightColors,
+      setTheme,
+      toggleTheme,
+    }),
     [theme]
   );
 
