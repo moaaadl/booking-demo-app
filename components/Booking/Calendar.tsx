@@ -164,7 +164,7 @@ const translations = {
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
 export default function Calendar() {
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
   const styles = getStyles(isDark);
   const { language } = useLanguage();
   const t = translations[language];
@@ -524,7 +524,7 @@ export default function Calendar() {
   };
 
   return (
-    <View style={styles.container} className="pt-14">
+    <View style={[styles.container, { backgroundColor: colors.background, paddingTop: 56 }]}>
       <BackgroundOrbs />
       <Toast
         visible={toastVisible && !modalVisible}
@@ -535,12 +535,27 @@ export default function Calendar() {
 
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      <View className="flex-row items-center justify-between px-6 py-4 pt-4">
-        <View className="">
-          <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 24,
+          paddingVertical: 16,
+          paddingTop: 16,
+        }}>
+        <View>
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '700',
+              letterSpacing: 1.5,
+              textTransform: 'uppercase',
+              color: colors.muted,
+            }}>
             Nouvelle
           </Text>
-          <Text className={`text-4xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Réservation</Text>
+          <Text style={{ fontSize: 36, fontWeight: '900', color: colors.text }}>Réservation</Text>
         </View>
       </View>
 
@@ -548,7 +563,11 @@ export default function Calendar() {
         style={styles.contentContainer}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 20 }}>
-        <View style={styles.calendarSection}>
+        <View
+          style={[
+            styles.calendarSection,
+            { backgroundColor: colors.card, borderColor: colors.border },
+          ]}>
           <RNCalendar
             current={today}
             minDate={today}
@@ -558,19 +577,19 @@ export default function Calendar() {
             markingType={'multi-dot'}
             markedDates={getMarkedDates()}
             theme={{
-              backgroundColor: isDark ? COLORS.surfaceDark : COLORS.surfaceLight,
-              calendarBackground: isDark ? COLORS.surfaceDark : COLORS.surfaceLight,
-              textSectionTitleColor: COLORS.gray400,
-              selectedDayBackgroundColor: COLORS.primary,
+              backgroundColor: colors.card,
+              calendarBackground: colors.card,
+              textSectionTitleColor: colors.muted,
+              selectedDayBackgroundColor: colors.accent,
               selectedDayTextColor: '#ffffff',
-              todayTextColor: isDark ? COLORS.textLight : COLORS.textDark,
-              dayTextColor: isDark ? COLORS.textLight : COLORS.textDark,
-              textDisabledColor: isDark ? COLORS.gray700 : COLORS.gray200,
+              todayTextColor: colors.accent,
+              dayTextColor: colors.text,
+              textDisabledColor: colors.border,
               dotColor: COLORS.secondary,
               selectedDotColor: '#ffffff',
-              arrowColor: isDark ? COLORS.textLight : COLORS.textDark,
-              monthTextColor: isDark ? COLORS.textLight : COLORS.textDark,
-              indicatorColor: COLORS.primary,
+              arrowColor: colors.text,
+              monthTextColor: colors.text,
+              indicatorColor: colors.accent,
               textDayFontWeight: '500',
               textMonthFontWeight: 'bold',
               textDayHeaderFontWeight: 'bold',
@@ -580,28 +599,23 @@ export default function Calendar() {
             }}
           />
 
-          <View style={styles.legendContainer}>
+          <View style={[styles.legendContainer, { borderTopColor: colors.border }]}>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: '#57d53b' }]} />
-              <Text style={styles.legendText}>{t.confirmed}</Text>
+              <Text style={[styles.legendText, { color: colors.subtext }]}>{t.confirmed}</Text>
             </View>
             <View style={styles.legendItem}>
               <View style={[styles.legendDot, { backgroundColor: '#FFA500' }]} />
-              <Text style={styles.legendText}>{t.pending}</Text>
+              <Text style={[styles.legendText, { color: colors.subtext }]}>{t.pending}</Text>
             </View>
             <View style={styles.legendItem}>
-              <View
-                style={[
-                  styles.legendDot,
-                  { backgroundColor: isDark ? COLORS.gray700 : COLORS.gray200 },
-                ]}
-              />
-              <Text style={styles.legendText}>{t.unavailable}</Text>
+              <View style={[styles.legendDot, { backgroundColor: colors.border }]} />
+              <Text style={[styles.legendText, { color: colors.subtext }]}>{t.unavailable}</Text>
             </View>
           </View>
         </View>
 
-        <Text style={styles.helperText}>{t.instruction}</Text>
+        <Text style={[styles.helperText, { color: colors.muted }]}>{t.instruction}</Text>
       </ScrollView>
 
       <Modal
@@ -626,12 +640,12 @@ export default function Calendar() {
             style={[
               styles.timeSection,
               localStyles.bottomSheet,
-              { transform: [{ translateY: panY }] },
+              { transform: [{ translateY: panY }], backgroundColor: colors.card },
             ]}>
             <View
               style={{ width: '100%', alignItems: 'center', paddingVertical: 10 }}
               {...handlePanResponder.panHandlers}>
-              <View style={styles.handle} />
+              <View style={[styles.handle, { backgroundColor: colors.border }]} />
             </View>
 
             <KeyboardAvoidingView
@@ -642,7 +656,7 @@ export default function Calendar() {
                 style={{ flex: 1 }}
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingBottom: 24 }}>
-                <Text style={styles.sectionTitle}>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>
                   {t.availableHours}{' '}
                   {selectedDay === today
                     ? t.today
@@ -651,10 +665,20 @@ export default function Calendar() {
                       : `${t.on} ${selectedDay}`}
                 </Text>
 
-                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
+                <View
+                  style={[
+                    styles.sectionCard,
+                    {
+                      marginBottom: 16,
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                  ]}>
                   <View style={styles.timeGroupTitleContainer}>
-                    <MaterialIcons name="wb-sunny" size={20} color={COLORS.gray500} />
-                    <Text style={styles.timeGroupTitle}>{t.morning}</Text>
+                    <MaterialIcons name="wb-sunny" size={20} color={colors.muted} />
+                    <Text style={[styles.timeGroupTitle, { color: colors.subtext }]}>
+                      {t.morning}
+                    </Text>
                   </View>
                   <ScrollView
                     ref={morningScrollViewRef}
@@ -673,17 +697,27 @@ export default function Calendar() {
                       />
                     ))}
                   </ScrollView>
-                  <Text style={styles.scrollHelperText}>
-                    Pivoter la liste pour voir plus des heures disponibles
+                  <Text style={[styles.scrollHelperText, { color: colors.muted }]}>
+                    {t.swipeHours}
                   </Text>
                 </View>
 
-                <View style={styles.sectionDivider} />
+                <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
 
-                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
+                <View
+                  style={[
+                    styles.sectionCard,
+                    {
+                      marginBottom: 16,
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                  ]}>
                   <View style={styles.timeGroupTitleContainer}>
-                    <MaterialIcons name="cloud-queue" size={20} color={COLORS.gray500} />
-                    <Text style={styles.timeGroupTitle}>{t.afternoon}</Text>
+                    <MaterialIcons name="cloud-queue" size={20} color={colors.muted} />
+                    <Text style={[styles.timeGroupTitle, { color: colors.subtext }]}>
+                      {t.afternoon}
+                    </Text>
                   </View>
                   <ScrollView
                     ref={afternoonScrollViewRef}
@@ -702,17 +736,27 @@ export default function Calendar() {
                       />
                     ))}
                   </ScrollView>
-                  <Text style={styles.scrollHelperText}>
-                    Pivoter la liste pour voir plus des heures disponibles
+                  <Text style={[styles.scrollHelperText, { color: colors.muted }]}>
+                    {t.swipeHours}
                   </Text>
                 </View>
 
-                <View style={styles.sectionDivider} />
+                <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
 
-                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
+                <View
+                  style={[
+                    styles.sectionCard,
+                    {
+                      marginBottom: 16,
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                  ]}>
                   <View style={styles.timeGroupTitleContainer}>
-                    <MaterialIcons name="spa" size={20} color={COLORS.gray500} />
-                    <Text style={styles.timeGroupTitle}>{t.services}</Text>
+                    <MaterialIcons name="spa" size={20} color={colors.muted} />
+                    <Text style={[styles.timeGroupTitle, { color: colors.subtext }]}>
+                      {t.services}
+                    </Text>
                   </View>
                   <ScrollView
                     horizontal
@@ -729,57 +773,93 @@ export default function Calendar() {
                       />
                     ))}
                   </ScrollView>
-                  <Text style={styles.scrollHelperText}>{t.swipeServices}</Text>
+                  <Text style={[styles.scrollHelperText, { color: colors.muted }]}>
+                    {t.swipeServices}
+                  </Text>
                 </View>
 
-                <View style={styles.sectionDivider} />
+                <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
 
-                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
+                <View
+                  style={[
+                    styles.sectionCard,
+                    {
+                      marginBottom: 16,
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    },
+                  ]}>
                   <View style={styles.timeGroupTitleContainer}>
-                    <MaterialIcons name="person" size={20} color={COLORS.gray500} />
-                    <Text style={styles.timeGroupTitle}>{t.contactDetails}</Text>
+                    <MaterialIcons name="person" size={20} color={colors.muted} />
+                    <Text style={[styles.timeGroupTitle, { color: colors.subtext }]}>
+                      {t.contactDetails}
+                    </Text>
                   </View>
 
                   <View style={{ flexDirection: 'row', gap: 12 }}>
                     <View style={[styles.inputContainer, { flex: 1 }]}>
-                      <Text style={styles.inputLabel}>{t.lastName}</Text>
+                      <Text style={[styles.inputLabel, { color: colors.subtext }]}>
+                        {t.lastName}
+                      </Text>
                       <TextInput
-                        style={[styles.textInput, nom.trim() && styles.inputSuccess]}
+                        style={[
+                          styles.textInput,
+                          {
+                            backgroundColor: colors.background,
+                            borderColor: colors.border,
+                            color: colors.text,
+                          },
+                          nom.trim() && styles.inputSuccess,
+                        ]}
                         placeholder={t.lastNamePlaceholder}
-                        placeholderTextColor={COLORS.gray400}
+                        placeholderTextColor={colors.muted}
                         value={nom}
                         onChangeText={setNom}
                       />
                     </View>
 
                     <View style={[styles.inputContainer, { flex: 1 }]}>
-                      <Text style={styles.inputLabel}>{t.firstName}</Text>
+                      <Text style={[styles.inputLabel, { color: colors.subtext }]}>
+                        {t.firstName}
+                      </Text>
                       <TextInput
-                        style={[styles.textInput, prenom.trim() && styles.inputSuccess]}
+                        style={[
+                          styles.textInput,
+                          {
+                            backgroundColor: colors.background,
+                            borderColor: colors.border,
+                            color: colors.text,
+                          },
+                          prenom.trim() && styles.inputSuccess,
+                        ]}
                         placeholder={t.firstNamePlaceholder}
-                        placeholderTextColor={COLORS.gray400}
+                        placeholderTextColor={colors.muted}
                         value={prenom}
                         onChangeText={setPrenom}
                       />
                     </View>
                   </View>
 
-                  <View style={styles.sectionDivider} />
+                  <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
 
                   <View style={styles.inputContainer}>
-                    <Text style={styles.inputLabel}>{t.phone}</Text>
+                    <Text style={[styles.inputLabel, { color: colors.subtext }]}>{t.phone}</Text>
                     <View
                       style={[
                         styles.phoneInputContainer,
+                        { backgroundColor: colors.background, borderColor: colors.border },
                         /^[67]\d{8}$/.test(telephone) && { borderColor: '#8CC63F' },
                       ]}>
-                      <View style={styles.countryCodeContainer}>
-                        <Text style={styles.countryCodeText}>+212</Text>
+                      <View
+                        style={[styles.countryCodeContainer, { borderRightColor: colors.border }]}>
+                        <Text style={[styles.countryCodeText, { color: colors.subtext }]}>
+                          +212
+                        </Text>
                       </View>
                       <TextInput
-                        style={styles.phoneTextInput}
+                        style={[styles.phoneTextInput, { color: colors.text }]}
                         placeholder={t.phonePlaceholder}
-                        placeholderTextColor={COLORS.gray400}
+                        placeholderTextColor={colors.muted}
                         value={telephone}
                         onChangeText={setTelephone}
                         keyboardType="phone-pad"
@@ -799,21 +879,25 @@ export default function Calendar() {
                 style={{
                   paddingTop: 16,
                   borderTopWidth: 1,
-                  borderTopColor: isDark ? COLORS.gray800 : COLORS.gray100,
+                  borderTopColor: colors.border,
                 }}>
                 <View style={styles.bottomBarInfo}>
                   <View>
-                    <Text style={styles.infoLabel}>{t.dateTime}</Text>
-                    <Text style={styles.infoValue}>
+                    <Text style={[styles.infoLabel, { color: colors.muted }]}>{t.dateTime}</Text>
+                    <Text style={[styles.infoValue, { color: colors.text }]}>
                       {selectedDay}, {selectedTime}
                     </Text>
                   </View>
                   <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={styles.infoLabel}>{t.service}</Text>
-                    <Text style={styles.infoValue}>{selectedService?.libelle_service || '-'}</Text>
+                    <Text style={[styles.infoLabel, { color: colors.muted }]}>{t.service}</Text>
+                    <Text style={[styles.infoValue, { color: colors.text }]}>
+                      {selectedService?.libelle_service || '-'}
+                    </Text>
                   </View>
                 </View>
-                <TouchableOpacity style={styles.confirmButton} onPress={handleConfirmBooking}>
+                <TouchableOpacity
+                  style={[styles.confirmButton, { backgroundColor: colors.accent }]}
+                  onPress={handleConfirmBooking}>
                   <Text style={styles.confirmButtonText}>{t.confirmBooking}</Text>
                   <MaterialIcons name="arrow-forward" size={20} color="#fff" />
                 </TouchableOpacity>
