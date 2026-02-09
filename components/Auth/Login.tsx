@@ -23,8 +23,8 @@ export default function Login() {
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
 
-  const [phone, setPhone] = useState('711111116');
-  const [password, setPassword] = useState('Momo11');
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 

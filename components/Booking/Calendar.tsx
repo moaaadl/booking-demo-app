@@ -188,7 +188,15 @@ export default function Calendar() {
   const [services, setServices] = useState<any[]>([]);
   const [userInfo, setUserInfo] = useState<any>(null);
 
-  const [fullSlots, setFullSlots] = useState<string[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<any[]>([]);
+  const [morningSlots, setMorningSlots] = useState<any[]>([]);
+  const [afternoonSlots, setAfternoonSlots] = useState<any[]>([]);
+
+  const formatTime = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+  };
 
   const [bookings, setBookings] = useState<{ date: string; status: number }[]>([]);
 
@@ -202,47 +210,45 @@ export default function Calendar() {
     setToastVisible(true);
   };
 
-  useEffect(() => {
-    if (selectedDay && selectedService) {
-      const fetchAvailability = async () => {
-        try {
-          const response = await axios.get(`${BASE_URL}/api/availability`, {
-            params: {
-              date: selectedDay,
-              service_id: selectedService.id_service,
-            },
-          });
-          if (response.data && response.data.full_slots) {
-            console.log('API Full Slots:', response.data.full_slots);
-            setFullSlots(response.data.full_slots);
+  const handleDayPress = async (day: any) => {
+    const dateString = day.dateString;
+    setSelectedDay(dateString);
+    setAvailableSlots([]);
+    setMorningSlots([]);
+    setAfternoonSlots([]);
 
-            if (selectedTime && response.data.full_slots) {
-              const isStartTimeFull = (timeStr: string) => {
-                try {
-                  const start = timeStr.split(' - ')[0];
-                  return response.data.full_slots.includes(start);
-                } catch (e) {
-                  return false;
-                }
-              };
+    try {
+      console.log('Fetching availability for:', dateString);
+      const response = await axios.post(`${BASE_URL}/api/recuperation-horaire-disponible`, {
+        date: dateString,
+      });
 
-              if (isStartTimeFull(selectedTime)) {
-                setSelectedTime(null);
-              }
-            }
-          } else {
-            setFullSlots([]);
-          }
-        } catch (error) {
-          console.error('Error fetching availability:', error);
-          setFullSlots([]);
-        }
-      };
-      fetchAvailability();
-    } else {
-      setFullSlots([]);
+      console.log('Availability Response:', response.data);
+
+      if (response.data && response.data.liste_horaire) {
+        setToastVisible(false);
+        const slots = response.data.liste_horaire.map((slot: any) => ({
+          id: slot.heure_debut,
+          time: `${formatTime(slot.heure_debut)} - ${formatTime(slot.heure_fin)}`,
+          startTime: slot.heure_debut,
+          endTime: slot.heure_fin,
+          disabled: slot.disabled,
+        }));
+
+        setAvailableSlots(slots);
+        setMorningSlots(slots.filter((s: any) => s.startTime < 720));
+        setAfternoonSlots(slots.filter((s: any) => s.startTime >= 720));
+        openModal();
+      } else if (response.data.jour_non_programme) {
+        console.log('Day not programmed');
+        showToast(t.unavailable, 'error');
+        setSelectedDay('');
+      }
+    } catch (error) {
+      console.log('Error fetching availability:', error);
+      showToast(t.unavailable, 'error');
     }
-  }, [selectedDay, selectedService]);
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -313,8 +319,7 @@ export default function Calendar() {
 
   const panY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
 
-  const openModal = (day: string) => {
-    setSelectedDay(day);
+  const openModal = () => {
     setModalVisible(true);
     panY.setValue(SCREEN_HEIGHT);
     Animated.timing(panY, {
@@ -334,7 +339,9 @@ export default function Calendar() {
       setSelectedDay('');
       setSelectedTime(null);
       setSelectedService(null);
-      setFullSlots([]);
+      setAvailableSlots([]);
+      setMorningSlots([]);
+      setAfternoonSlots([]);
     });
   };
 
@@ -418,59 +425,6 @@ export default function Calendar() {
   const morningScrollViewRef = useRef<ScrollView>(null);
   const afternoonScrollViewRef = useRef<ScrollView>(null);
 
-  const isTimeSlotPassed = (timeRange: string) => {
-    if (selectedDay !== today) return false;
-
-    try {
-      const startTimeStr = timeRange.split(' - ')[0];
-      let [hours, minutes] = startTimeStr.split(':').map(Number);
-
-      const now = new Date();
-      const slotDate = new Date();
-      slotDate.setHours(hours, minutes, 0, 0);
-
-      return now > slotDate;
-    } catch (e) {
-      return false;
-    }
-  };
-
-  const isTimeSlotFull = (timeRange: string) => {
-    if (!fullSlots || fullSlots.length === 0) return false;
-    try {
-      const startTimeStr = timeRange.split(' - ')[0];
-      const isFull = fullSlots.includes(startTimeStr);
-      console.log(`Checking ${startTimeStr} against`, fullSlots, `Result: ${isFull}`);
-      return isFull;
-    } catch (e) {
-      console.error('Error parsing time slot:', e);
-      return false;
-    }
-  };
-
-  const isSlotDisabled = (timeRange: string) => {
-    return isTimeSlotPassed(timeRange) || isTimeSlotFull(timeRange);
-  };
-
-  const morningSlots = [
-    { time: '08:00 - 09:00', disabled: isSlotDisabled('08:00 - 09:00') },
-    { time: '09:00 - 10:00', disabled: isSlotDisabled('09:00 - 10:00') },
-    { time: '10:00 - 11:00', disabled: isSlotDisabled('10:00 - 11:00') },
-    { time: '11:00 - 12:00', disabled: isSlotDisabled('11:00 - 12:00') },
-  ];
-
-  const afternoonSlots = [
-    { time: '12:00 - 13:00', disabled: isSlotDisabled('12:00 - 13:00') },
-    { time: '13:00 - 14:00', disabled: isSlotDisabled('13:00 - 14:00') },
-    { time: '14:00 - 15:00', disabled: isSlotDisabled('14:00 - 15:00') },
-    { time: '15:00 - 16:00', disabled: isSlotDisabled('15:00 - 16:00') },
-    { time: '16:00 - 17:00', disabled: isSlotDisabled('16:00 - 17:00') },
-    { time: '17:00 - 18:00', disabled: isSlotDisabled('17:00 - 18:00') },
-    { time: '18:00 - 19:00', disabled: isSlotDisabled('18:00 - 19:00') },
-    { time: '19:00 - 20:00', disabled: isSlotDisabled('19:00 - 20:00') },
-    { time: '20:00 - 21:00', disabled: isSlotDisabled('20:00 - 21:00') },
-  ];
-
   React.useEffect(() => {
     if (modalVisible) {
       setTimeout(() => {
@@ -498,28 +452,50 @@ export default function Calendar() {
       return;
     }
 
+    if (!userInfo || !userInfo.client) {
+      showToast('Erreur: Utilisateur non connecté ou informations client manquantes', 'error');
+      return;
+    }
+
+    if (!userInfo || !userInfo.client) {
+      showToast('Erreur: Utilisateur non connecté ou informations client manquantes', 'error');
+      return;
+    }
+
     try {
+      const selectedSlot = availableSlots.find((s) => s.time === selectedTime);
+
+      if (!selectedSlot) {
+        showToast('Créneau invalide', 'error');
+        return;
+      }
+
       const payload = {
-        nom,
-        prenom,
-        telephone: `0${telephone}`,
-        date: selectedDay,
-        time: selectedTime,
-        service_id: selectedService.id_service,
+        nomClient: nom,
+        prenomClient: prenom,
+        telephoneClient: `0${telephone}`,
+        dateReservation: selectedDay,
+        heureDebutEnMinute: selectedSlot.startTime,
+        heureFinEnMinute: selectedSlot.endTime,
+        service: selectedService.id_service,
+        idClient: userInfo?.client?.id_client,
       };
 
       const token = await AsyncStorage.getItem('userToken');
+      // Token should exist as we checked userInfo/auth before
       const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 
-      const response = await axios.post(`${BASE_URL}/api/demande-reservation`, payload, config);
+      const endpoint = '/api/demander-reservation-user';
+
+      const response = await axios.post(`${BASE_URL}${endpoint}`, payload, config);
 
       if (response.status === 201) {
         showToast(t.bookingSuccess, 'success');
         setTimeout(() => closeModal(), 1000);
       }
-    } catch (error) {
-      console.error('Error booking:', error);
-      showToast(t.bookingError, 'error');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || t.bookingError;
+      showToast(errorMessage, 'error');
     }
   };
 
@@ -540,7 +516,9 @@ export default function Calendar() {
           <Text className="text-xs font-bold uppercase tracking-widest text-gray-400">
             Nouvelle
           </Text>
-          <Text className={`text-4xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>Réservation</Text>
+          <Text className={`text-4xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            Réservation
+          </Text>
         </View>
       </View>
 
@@ -554,7 +532,7 @@ export default function Calendar() {
             minDate={today}
             firstDay={1}
             key={`${isDark ? 'dark' : 'light'}-${language}`}
-            onDayPress={(day) => openModal(day.dateString)}
+            onDayPress={handleDayPress}
             markingType={'multi-dot'}
             markedDates={getMarkedDates()}
             theme={{
