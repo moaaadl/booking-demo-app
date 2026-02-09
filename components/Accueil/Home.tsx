@@ -95,7 +95,6 @@ export default function Home() {
       <BackgroundOrbs />
       <StatusBar barStyle="dark-content" />
 
-      {/* --- HEADER --- */}
       <View className="flex-row items-center justify-between px-6 py-4">
         <View>
           <Text className="text-l font-bold uppercase tracking-widest text-gray-400">Bonjour,</Text>
@@ -147,7 +146,6 @@ export default function Home() {
           </View>
         </Pressable>
 
-        {/* --- RECENT ACTIVITY SECTION --- */}
         <View className="mt-8">
           <View className="mb-4 flex-row items-center justify-between">
             <Text className="text-lg font-bold text-gray-900">Mes Demandes</Text>
@@ -166,40 +164,40 @@ export default function Home() {
               .filter((item: any) => item.id_status_demande !== 4)
               .slice(0, 3)
               .map((item: any) => (
-              <View
-                key={item.id_demande_reservation}
-                style={shadowStyle}
-                className="mb-3 flex-row items-center rounded-3xl border border-gray-100 bg-white p-5">
-                <View className="h-14 w-14 items-center justify-center rounded-2xl bg-purple-50">
-                  <Sparkles size={20} color="#9322e2" />
-                </View>
+                <View
+                  key={item.id_demande_reservation}
+                  style={shadowStyle}
+                  className="mb-3 flex-row items-center rounded-3xl border border-gray-100 bg-white p-5">
+                  <View className="h-14 w-14 items-center justify-center rounded-2xl bg-purple-50">
+                    <Sparkles size={20} color="#9322e2" />
+                  </View>
 
-                <View className="ml-4 flex-1">
-                  <Text className="font-bold text-gray-900" numberOfLines={1}>
-                    {item.libelle_service.toUpperCase()}
-                  </Text>
-                  <View className="mt-1 flex-row items-center">
-                    <Calendar size={12} color="#9ca3af" />
-                    <Text className="ml-1 text-[11px] text-gray-500">
-                      {formatShortDate(item.date_demande_reservation)}
+                  <View className="ml-4 flex-1">
+                    <Text className="font-bold text-gray-900" numberOfLines={1}>
+                      {item.libelle_service.toUpperCase()}
                     </Text>
+                    <View className="mt-1 flex-row items-center">
+                      <Calendar size={12} color="#9ca3af" />
+                      <Text className="ml-1 text-[11px] text-gray-500">
+                        {formatShortDate(item.date_demande_reservation)}
+                      </Text>
+                    </View>
+                  </View>
+
+                  <View className="items-end">
+                    <Text className="font-black text-[#36795cff]">
+                      {parseFloat(item.prix_service || 0).toFixed(0)} DH
+                    </Text>
+                    <View
+                      className={`mt-1 rounded-md px-2 py-0.5 ${item.id_status_demande === 2 ? 'bg-green-100' : 'bg-orange-100'}`}>
+                      <Text
+                        className={`text-[8px] font-bold ${item.id_status_demande === 2 ? 'text-green-600' : 'text-orange-600'}`}>
+                        {item.id_status_demande === 2 ? 'CONFIRMÉ' : 'EN ATTENTE'}
+                      </Text>
+                    </View>
                   </View>
                 </View>
-
-                <View className="items-end">
-                  <Text className="font-black text-[#36795cff]">
-                    {parseFloat(item.prix_service || 0).toFixed(0)} DH
-                  </Text>
-                  <View
-                    className={`mt-1 rounded-md px-2 py-0.5 ${item.id_status_demande === 2 ? 'bg-green-100' : 'bg-orange-100'}`}>
-                    <Text
-                      className={`text-[8px] font-bold ${item.id_status_demande === 2 ? 'text-green-600' : 'text-orange-600'}`}>
-                      {item.id_status_demande === 2 ? 'CONFIRMÉ' : 'EN ATTENTE'}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-            ))
+              ))
           ) : (
             <View className="items-center rounded-3xl border border-dashed border-gray-200 p-8">
               <CalendarDays size={40} color="#D1D5DB" />
