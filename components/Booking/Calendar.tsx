@@ -651,7 +651,7 @@ export default function Calendar() {
                       : `${t.on} ${selectedDay}`}
                 </Text>
 
-                <View style={{ marginBottom: 24 }}>
+                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="wb-sunny" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.morning}</Text>
@@ -678,7 +678,9 @@ export default function Calendar() {
                   </Text>
                 </View>
 
-                <View style={{ marginBottom: 24 }}>
+                <View style={styles.sectionDivider} />
+
+                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="cloud-queue" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.afternoon}</Text>
@@ -705,7 +707,9 @@ export default function Calendar() {
                   </Text>
                 </View>
 
-                <View style={{ marginBottom: 24 }}>
+                <View style={styles.sectionDivider} />
+
+                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="spa" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.services}</Text>
@@ -728,7 +732,9 @@ export default function Calendar() {
                   <Text style={styles.scrollHelperText}>{t.swipeServices}</Text>
                 </View>
 
-                <View style={{ marginBottom: 24 }}>
+                <View style={styles.sectionDivider} />
+
+                <View style={[styles.sectionCard, { marginBottom: 16 }]}>
                   <View style={styles.timeGroupTitleContainer}>
                     <MaterialIcons name="person" size={20} color={COLORS.gray500} />
                     <Text style={styles.timeGroupTitle}>{t.contactDetails}</Text>
@@ -738,7 +744,7 @@ export default function Calendar() {
                     <View style={[styles.inputContainer, { flex: 1 }]}>
                       <Text style={styles.inputLabel}>{t.lastName}</Text>
                       <TextInput
-                        style={styles.textInput}
+                        style={[styles.textInput, nom.trim() && styles.inputSuccess]}
                         placeholder={t.lastNamePlaceholder}
                         placeholderTextColor={COLORS.gray400}
                         value={nom}
@@ -749,7 +755,7 @@ export default function Calendar() {
                     <View style={[styles.inputContainer, { flex: 1 }]}>
                       <Text style={styles.inputLabel}>{t.firstName}</Text>
                       <TextInput
-                        style={styles.textInput}
+                        style={[styles.textInput, prenom.trim() && styles.inputSuccess]}
                         placeholder={t.firstNamePlaceholder}
                         placeholderTextColor={COLORS.gray400}
                         value={prenom}
@@ -757,6 +763,8 @@ export default function Calendar() {
                       />
                     </View>
                   </View>
+
+                  <View style={styles.sectionDivider} />
 
                   <View style={styles.inputContainer}>
                     <Text style={styles.inputLabel}>{t.phone}</Text>

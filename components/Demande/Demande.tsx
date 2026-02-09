@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -8,8 +8,10 @@ import {
   RefreshControl,
   Alert,
   Dimensions,
+  DeviceEventEmitter,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
 import axios from 'axios';
 import { BASE_URL } from 'env';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
@@ -77,6 +79,25 @@ const Demande = () => {
     fetchData();
   }, []);
 
+
+  // bdl dakchi ta3 moaad
+
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [])
+  );
+
+  useEffect(() => {
+    const interval = setInterval(fetchData, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('demands:changed', fetchData);
+    return () => sub.remove();
+  }, []);
+
   const onRefresh = () => {
     setRefreshing(true);
     fetchData();
@@ -96,6 +117,7 @@ const Demande = () => {
                 item.id_demande_reservation === id ? { ...item, id_status_demande: 4 } : item
               )
             );
+            DeviceEventEmitter.emit('demands:changed');
           } catch (error) {
             Alert.alert('Erreur', "Echec de l'annulation.");
           }
