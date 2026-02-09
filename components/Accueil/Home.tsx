@@ -20,6 +20,8 @@ import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import NotificationsModal from '../../components/Notifications/NotificationsModal';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
 const shadowStyle = {
   elevation: 4,
@@ -28,7 +30,33 @@ const shadowStyle = {
   shadowRadius: 8,
 };
 
+const translations = {
+  Français: {
+    hello: 'Bonjour',
+    selfCare: 'Temps pour soi',
+    readyForTransform: 'Prête pour votre transformation ?',
+    myDemands: 'Mes Demandes',
+    seeAll: 'Voir tout',
+    confirmed: 'CONFIRMÉ',
+    pending: 'EN ATTENTE',
+    noDemands: 'Aucune demande',
+  },
+  English: {
+    hello: 'Hello',
+    selfCare: 'Self-Care Time',
+    readyForTransform: 'Ready for your transformation?',
+    myDemands: 'My Requests',
+    seeAll: 'See all',
+    confirmed: 'CONFIRMED',
+    pending: 'PENDING',
+    noDemands: 'No requests',
+  },
+};
+
 export default function Home() {
+  const { isDark } = useTheme();
+  const { language } = useLanguage();
+  const t = translations[language];
   const router = useRouter();
   const [firstName, setFirstName] = useState('Invité');
   const [isNotificationsVisible, setIsNotificationsVisible] = useState(false);
@@ -85,25 +113,32 @@ export default function Home() {
     fetchData();
   };
 
-  const formatShortDate = (dateString: string) => {
+  const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+    return date.toLocaleDateString(language === 'Français' ? 'fr-FR' : 'en-US', {
+      day: '2-digit',
+      month: 'short',
+    });
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
       <BackgroundOrbs />
-      <StatusBar barStyle="dark-content" />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <View className="flex-row items-center justify-between px-6 py-4">
         <View>
-          <Text className="text-l font-bold uppercase tracking-widest text-gray-400">Bonjour,</Text>
-          <Text className="text-4xl font-black text-gray-900">{firstName}</Text>
+          <Text className="text-l font-bold uppercase tracking-widest text-gray-400">
+            {t.hello},
+          </Text>
+          <Text className={`text-4xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>
+            {firstName}
+          </Text>
         </View>
         <Pressable
           onPress={() => setIsNotificationsVisible(true)}
-          className="h-12 w-12 items-center justify-center rounded-2xl bg-gray-100">
-          <Bell size={25} color="#160e1b" />
+          className={`h-12 w-12 items-center justify-center rounded-2xl ${isDark ? 'bg-slate-800' : 'bg-gray-100'}`}>
+          <Bell size={25} color={isDark ? '#fff' : '#160e1b'} />
           <View className="absolute right-3 top-3 h-3 w-3 rounded-full border-2 border-white bg-[#8CC63F]" />
         </Pressable>
       </View>
@@ -136,8 +171,8 @@ export default function Home() {
             />
             <View className="absolute bottom-6 left-6 right-6 flex-row items-end justify-between">
               <View>
-                <Text className="text-2xl font-bold text-white">Self-Care Time</Text>
-                <Text className="text-sm text-gray-400">Prête pour votre transformation ?</Text>
+                <Text className="text-2xl font-bold text-white">{t.selfCare}</Text>
+                <Text className="text-sm text-gray-400">{t.readyForTransform}</Text>
               </View>
               <View className="h-14 w-14 items-center justify-center rounded-2xl bg-[#9322e2]">
                 <ArrowRight size={28} color="white" />
@@ -148,12 +183,14 @@ export default function Home() {
 
         <View className="mt-8">
           <View className="mb-4 flex-row items-center justify-between">
-            <Text className="text-lg font-bold text-gray-900">Mes Demandes</Text>
+            <Text className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+              {t.myDemands}
+            </Text>
             <Pressable
               onPress={() => router.push('/(tabs)/demande')}
               style={{ borderRadius: 12 }}
-              className="border border-purple-100 bg-purple-50/50 px-4 py-2 active:opacity-70">
-              <Text className="text-sm font-bold text-[#9322e2]">Voir tout</Text>
+              className={`border px-4 py-2 active:opacity-70 ${isDark ? 'border-purple-900 bg-purple-900/20' : 'border-purple-100 bg-purple-50/50'}`}>
+              <Text className="text-sm font-bold text-[#9322e2]">{t.seeAll}</Text>
             </Pressable>
           </View>
 
@@ -167,19 +204,22 @@ export default function Home() {
                 <View
                   key={item.id_demande_reservation}
                   style={shadowStyle}
-                  className="mb-3 flex-row items-center rounded-3xl border border-gray-100 bg-white p-5">
-                  <View className="h-14 w-14 items-center justify-center rounded-2xl bg-purple-50">
+                  className={`mb-3 flex-row items-center rounded-3xl border p-5 ${isDark ? 'border-gray-800 bg-slate-800' : 'border-gray-100 bg-white'}`}>
+                  <View
+                    className={`h-14 w-14 items-center justify-center rounded-2xl ${isDark ? 'bg-slate-700' : 'bg-purple-50'}`}>
                     <Sparkles size={20} color="#9322e2" />
                   </View>
 
                   <View className="ml-4 flex-1">
-                    <Text className="font-bold text-gray-900" numberOfLines={1}>
+                    <Text
+                      className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}
+                      numberOfLines={1}>
                       {item.libelle_service.toUpperCase()}
                     </Text>
                     <View className="mt-1 flex-row items-center">
                       <Calendar size={12} color="#9ca3af" />
                       <Text className="ml-1 text-[11px] text-gray-500">
-                        {formatShortDate(item.date_demande_reservation)}
+                        {formatDate(item.date_demande_reservation)}
                       </Text>
                     </View>
                   </View>
@@ -192,16 +232,17 @@ export default function Home() {
                       className={`mt-1 rounded-md px-2 py-0.5 ${item.id_status_demande === 2 ? 'bg-green-100' : 'bg-orange-100'}`}>
                       <Text
                         className={`text-[8px] font-bold ${item.id_status_demande === 2 ? 'text-green-600' : 'text-orange-600'}`}>
-                        {item.id_status_demande === 2 ? 'CONFIRMÉ' : 'EN ATTENTE'}
+                        {item.id_status_demande === 2 ? t.confirmed : t.pending}
                       </Text>
                     </View>
                   </View>
                 </View>
               ))
           ) : (
-            <View className="items-center rounded-3xl border border-dashed border-gray-200 p-8">
-              <CalendarDays size={40} color="#D1D5DB" />
-              <Text className="mt-2 text-sm font-medium text-gray-400">Aucune demande</Text>
+            <View
+              className={`items-center rounded-3xl border border-dashed p-8 ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
+              <CalendarDays size={40} color={isDark ? '#6b7280' : '#D1D5DB'} />
+              <Text className="mt-2 text-sm font-medium text-gray-400">{t.noDemands}</Text>
             </View>
           )}
         </View>

@@ -186,7 +186,7 @@ export default function Profil() {
   const textColor = isDark ? '#F1F5F9' : '#1E293B';
   const subTextColor = isDark ? '#94A3B8' : '#64748B';
   const cardBg = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(255, 255, 255)';
-  const glassBorder = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.6)';
+  const glassBorder = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255, 255, 255, 0.6)';
 
   return (
     <View style={[styles.screen, { backgroundColor: isDark ? '#0f172a' : '#F8FAFC' }]}>
