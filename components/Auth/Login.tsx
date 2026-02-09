@@ -18,8 +18,10 @@ import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function Login() {
+  const { isDark, colors } = useTheme();
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
 
@@ -89,61 +91,112 @@ export default function Login() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <BackgroundOrbs />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        className="flex-1">
+        style={{ flex: 1 }}>
         <ScrollView
           ref={scrollViewRef}
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: 'space-between',
+            paddingHorizontal: 24,
+            paddingVertical: 16,
+          }}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          className="px-6 py-4">
+          showsVerticalScrollIndicator={false}>
           {/* Logo */}
-          <View className="items-center">
+          <View style={{ alignItems: 'center' }}>
             <Image
               source={require('../../assets/logo-bellacure.png')}
               resizeMode="contain"
-              style={{
-                height: 160,
-                width: 300,
-              }}
+              style={{ height: 160, width: 300 }}
             />
           </View>
 
           {/* Header */}
-          <View className="items-center">
-            <Text className="text-2xl font-extrabold text-slate-800">Bienvenue !</Text>
-            <Text className="mt-1 text-center text-sm font-medium text-[#86be3f]">
+          <View style={{ alignItems: 'center' }}>
+            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>Bienvenue !</Text>
+            <Text
+              style={{
+                marginTop: 4,
+                textAlign: 'center',
+                fontSize: 13,
+                fontWeight: '500',
+                color: '#86be3f',
+              }}>
               Connectez-vous pour accéder à votre espace
             </Text>
           </View>
 
           {/* Form */}
-          <View className="gap-y-3">
+          <View style={{ gap: 12 }}>
             {/* Error Message */}
             {error && (
-              <View className="rounded-xl border-2 border-red-200 bg-red-50 px-4 py-3">
-                <Text className="text-center text-sm font-medium text-red-600">{error}</Text>
+              <View
+                style={{
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: '#fecaca',
+                  backgroundColor: isDark ? '#7f1d1d20' : '#fef2f2',
+                  paddingHorizontal: 16,
+                  paddingVertical: 12,
+                }}>
+                <Text
+                  style={{
+                    textAlign: 'center',
+                    fontSize: 13,
+                    fontWeight: '500',
+                    color: '#ef4444',
+                  }}>
+                  {error}
+                </Text>
               </View>
             )}
 
             {/* Phone Input */}
             <View>
-              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Téléphone</Text>
+              <Text
+                style={{
+                  marginBottom: 4,
+                  marginLeft: 4,
+                  fontSize: 11,
+                  fontWeight: '700',
+                  color: colors.subtext,
+                }}>
+                Téléphone
+              </Text>
               <View
-                className={`flex-row items-center overflow-hidden rounded-xl border-2 bg-white ${
-                  isPhoneFocused ? 'border-[#86be3f]' : 'border-slate-100'
-                }`}>
-                <View className="border-r border-slate-100 bg-slate-50 px-3 py-6">
-                  <Text className="font-bold text-[#459d77]">+212</Text>
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  overflow: 'hidden',
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: isPhoneFocused ? '#86be3f' : colors.border,
+                  backgroundColor: colors.card,
+                }}>
+                <View
+                  style={{
+                    borderRightWidth: 1,
+                    borderRightColor: colors.border,
+                    backgroundColor: colors.surface,
+                    paddingHorizontal: 12,
+                    paddingVertical: 24,
+                  }}>
+                  <Text style={{ fontWeight: '700', color: '#459d77' }}>+212</Text>
                 </View>
                 <TextInput
-                  className="flex-1 px-4 py-6 text-slate-900"
+                  style={{
+                    flex: 1,
+                    paddingHorizontal: 16,
+                    paddingVertical: 24,
+                    color: colors.text,
+                  }}
                   placeholder="6 00 00 00 00"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.muted}
                   keyboardType="phone-pad"
                   maxLength={9}
                   value={phone}
@@ -157,16 +210,31 @@ export default function Login() {
 
             {/* Password Input */}
             <View>
-              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Mot de passe</Text>
+              <Text
+                style={{
+                  marginBottom: 4,
+                  marginLeft: 4,
+                  fontSize: 11,
+                  fontWeight: '700',
+                  color: colors.subtext,
+                }}>
+                Mot de passe
+              </Text>
               <View
-                className={`flex-row items-center rounded-xl border-2 bg-white px-4 ${
-                  isPasswordFocused ? 'border-[#86be3f]' : 'border-slate-100'
-                }`}>
-                <Lock size={20} color="#94a3b8" style={{ marginRight: 10 }} />
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: isPasswordFocused ? '#86be3f' : colors.border,
+                  backgroundColor: colors.card,
+                  paddingHorizontal: 16,
+                }}>
+                <Lock size={20} color={colors.muted} style={{ marginRight: 10 }} />
                 <TextInput
-                  className="flex-1 py-6 text-slate-900"
+                  style={{ flex: 1, paddingVertical: 24, color: colors.text }}
                   placeholder="••••••••"
-                  placeholderTextColor="#9ca3af"
+                  placeholderTextColor={colors.muted}
                   secureTextEntry={!showPassword}
                   value={password}
                   onChangeText={setPassword}
@@ -179,35 +247,51 @@ export default function Login() {
                 />
                 <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
                   {showPassword ? (
-                    <EyeOff size={20} color="#94a3b8" />
+                    <EyeOff size={20} color={colors.muted} />
                   ) : (
-                    <Eye size={20} color="#94a3b8" />
+                    <Eye size={20} color={colors.muted} />
                   )}
                 </TouchableOpacity>
               </View>
             </View>
 
             {/* Remember Me & Forgot Password */}
-            <View className="flex-row items-center justify-between py-2">
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingVertical: 8,
+              }}>
               <TouchableOpacity
-                className="flex-row items-center"
+                style={{ flexDirection: 'row', alignItems: 'center' }}
                 onPress={() => setRememberMe(!rememberMe)}
                 disabled={isLoading}
                 activeOpacity={0.7}>
                 <View
-                  className={`mr-2 h-5 w-5 items-center justify-center rounded-md border-2 ${
-                    rememberMe ? 'border-[#86be3f] bg-[#86be3f]' : 'border-slate-300 bg-white'
-                  }`}>
-                  {rememberMe && <Text className="text-xs text-white">✓</Text>}
+                  style={{
+                    marginRight: 8,
+                    height: 20,
+                    width: 20,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 6,
+                    borderWidth: 2,
+                    borderColor: rememberMe ? '#86be3f' : colors.border,
+                    backgroundColor: rememberMe ? '#86be3f' : 'transparent',
+                  }}>
+                  {rememberMe && <Text style={{ fontSize: 10, color: '#fff' }}>✓</Text>}
                 </View>
-                <Text className="text-sm text-slate-600">Se souvenir de moi</Text>
+                <Text style={{ fontSize: 13, color: colors.subtext }}>Se souvenir de moi</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 onPress={handleForgotPassword}
                 disabled={isLoading}
                 activeOpacity={0.7}>
-                <Text className="text-sm font-bold text-[#9322e2]">Mot de passe oublié ?</Text>
+                <Text style={{ fontSize: 13, fontWeight: '700', color: colors.accent }}>
+                  Mot de passe oublié ?
+                </Text>
               </TouchableOpacity>
             </View>
 
@@ -216,20 +300,41 @@ export default function Login() {
               onPress={handleLogin}
               disabled={isLoading}
               activeOpacity={0.9}
-              className="mt-2 w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-6 shadow-[#9322e2]/40 active:opacity-90">
+              style={{
+                marginTop: 8,
+                width: '100%',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 12,
+                backgroundColor: colors.accent,
+                paddingVertical: 24,
+              }}>
               {isLoading ? (
                 <ActivityIndicator color="white" size="small" />
               ) : (
-                <Text className="text-center text-lg font-bold text-white">Se connecter</Text>
+                <Text
+                  style={{ textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#fff' }}>
+                  Se connecter
+                </Text>
               )}
             </TouchableOpacity>
           </View>
 
-          {/* Footer - Sign Up Link */}
-          <View className="flex-row items-center justify-center pb-2 pt-4">
-            <Text className="text-base text-slate-500">Pas encore de compte ? </Text>
+          {/* Footer */}
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingBottom: 8,
+              paddingTop: 16,
+            }}>
+            <Text style={{ fontSize: 15, color: colors.subtext }}>Pas encore de compte ? </Text>
             <TouchableOpacity onPress={() => router.push('/register')}>
-              <Text className="text-base font-bold text-[#9322e2]">S'inscrire</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.accent }}>
+                S'inscrire
+              </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
