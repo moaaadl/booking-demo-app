@@ -7,7 +7,7 @@ import {
   FlatList,
   TouchableWithoutFeedback,
 } from 'react-native';
-import { X, Bell, Calendar, Info, AlertTriangle, CheckCircle } from 'lucide-react-native';
+import { X, Bell, Info } from 'lucide-react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
@@ -73,37 +73,64 @@ const translations = {
 };
 
 export default function NotificationsModal({ visible, onClose }: NotificationsModalProps) {
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
   const { language } = useLanguage();
   const t = translations[language];
   return (
     <Modal animationType="fade" transparent={true} visible={visible} onRequestClose={onClose}>
       <TouchableWithoutFeedback onPress={onClose}>
-        <View className="flex-1 justify-end bg-black/50">
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
           <TouchableWithoutFeedback>
-            <View className={`h-[70%] rounded-t-3xl ${isDark ? 'bg-slate-900' : 'bg-white'} shadow-2xl dark:bg-slate-900`}>
+            <View
+              style={{
+                height: '70%',
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                backgroundColor: colors.background,
+              }}>
               {/* Header */}
               <View
-                className={`flex-row items-center justify-between border-b px-6 py-5 ${isDark ? 'border-gray-800' : 'border-gray-100'}`}>
-                <View className="flex-row items-center gap-3">
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  borderBottomWidth: 1,
+                  borderBottomColor: colors.border,
+                  paddingHorizontal: 24,
+                  paddingVertical: 20,
+                }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                   <View
-                    className={`h-10 w-10 items-center justify-center rounded-full ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
-                    <Bell size={20} color={isDark ? '#94a3b8' : '#64748b'} />
+                    style={{
+                      height: 40,
+                      width: 40,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: 20,
+                      backgroundColor: colors.card,
+                    }}>
+                    <Bell size={20} color={colors.muted} />
                   </View>
                   <View>
-                    <Text
-                      className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+                    <Text style={{ fontSize: 20, fontWeight: '700', color: colors.text }}>
                       {t.title}
                     </Text>
-                    <Text className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>
+                    <Text style={{ fontSize: 12, color: colors.muted }}>
                       {t.subtitle}
                     </Text>
                   </View>
                 </View>
                 <TouchableOpacity
                   onPress={onClose}
-                  className={`h-8 w-8 items-center justify-center rounded-full ${isDark ? 'bg-slate-800' : 'bg-slate-100'}`}>
-                  <X size={18} color={isDark ? '#94a3b8' : '#64748b'} />
+                  style={{
+                    height: 32,
+                    width: 32,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: 16,
+                    backgroundColor: colors.card,
+                  }}>
+                  <X size={18} color={colors.muted} />
                 </TouchableOpacity>
               </View>
 
@@ -115,31 +142,53 @@ export default function NotificationsModal({ visible, onClose }: NotificationsMo
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
                   <TouchableOpacity
-                    className={`mb-4 rounded-xl border p-4 ${item.read ? (isDark ? 'border-gray-800 bg-transparent' : 'border-gray-100 bg-transparent') : isDark ? 'border-slate-700 bg-slate-800' : 'border-gray-200 bg-white shadow-sm'}`}>
-                    <View className="flex-row gap-4">
+                    style={{
+                      marginBottom: 16,
+                      borderRadius: 16,
+                      borderWidth: 1,
+                      padding: 16,
+                      borderColor: item.read ? colors.border : colors.border,
+                      backgroundColor: item.read ? 'transparent' : colors.card,
+                    }}>
+                    <View style={{ flexDirection: 'row', gap: 16 }}>
                       <View
-                        className={`h-10 w-10 items-center justify-center rounded-full ${isDark ? 'bg-blue-900/30' : 'bg-blue-100'}`}>
+                        style={{
+                          height: 40,
+                          width: 40,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          borderRadius: 20,
+                          backgroundColor: isDark ? '#1e3a5f30' : '#dbeafe',
+                        }}>
                         <Info size={20} color="#3b82f6" />
                       </View>
 
-                      <View className="flex-1">
-                        <View className="flex-row items-start justify-between">
+                      <View style={{ flex: 1 }}>
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
                           <Text
-                            className={`text-base font-semibold ${item.read ? (isDark ? 'text-slate-500' : 'text-slate-600') : isDark ? 'text-white' : 'text-slate-900'}`}>
+                            style={{
+                              fontSize: 15,
+                              fontWeight: '600',
+                              color: item.read ? colors.muted : colors.text,
+                            }}>
                             {item.title}
                           </Text>
-                          <Text className="mt-1 text-xs text-slate-400">{item.time}</Text>
+                          <Text style={{ marginTop: 2, fontSize: 11, color: colors.muted }}>{item.time}</Text>
                         </View>
 
                         <Text
-                          className={`mt-1 text-sm ${item.read ? 'text-slate-400' : isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+                          style={{
+                            marginTop: 4,
+                            fontSize: 13,
+                            color: item.read ? colors.muted : colors.subtext,
+                          }}>
                           {item.message}
                         </Text>
 
                         {!item.read && (
-                          <View className="mt-2 flex-row items-center gap-1">
-                            <View className="h-2 w-2 rounded-full bg-red-400" />
-                            <Text className="text-[10px] font-medium text-red-400">{t.new}</Text>
+                          <View style={{ marginTop: 8, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                            <View style={{ height: 6, width: 6, borderRadius: 3, backgroundColor: '#f87171' }} />
+                            <Text style={{ fontSize: 10, fontWeight: '500', color: '#f87171' }}>{t.new}</Text>
                           </View>
                         )}
                       </View>
@@ -147,20 +196,31 @@ export default function NotificationsModal({ visible, onClose }: NotificationsMo
                   </TouchableOpacity>
                 )}
                 ListEmptyComponent={
-                  <View className="items-center justify-center py-10">
-                    <Bell size={48} color={isDark ? '#475569' : '#cbd5e1'} />
-                    <Text className="mt-4 text-center text-slate-400">{t.empty}</Text>
+                  <View style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 40 }}>
+                    <Bell size={48} color={colors.muted} />
+                    <Text style={{ marginTop: 16, textAlign: 'center', color: colors.muted }}>{t.empty}</Text>
                   </View>
                 }
               />
 
-              {/* Footer Button (Optional) */}
+              {/* Footer Button */}
               <View
-                className={`border-t p-6 pt-2 ${isDark ? 'border-gray-800' : 'border-gray-100'}`}>
+                style={{
+                  borderTopWidth: 1,
+                  borderTopColor: colors.border,
+                  padding: 24,
+                  paddingTop: 8,
+                }}>
                 <TouchableOpacity
                   onPress={onClose}
-                  className={`w-full items-center rounded-2xl py-4 ${isDark ? 'bg-slate-700' : 'bg-slate-900'}`}>
-                  <Text className="font-bold text-white">{t.markAllRead}</Text>
+                  style={{
+                    width: '100%',
+                    alignItems: 'center',
+                    borderRadius: 16,
+                    paddingVertical: 16,
+                    backgroundColor: colors.accent,
+                  }}>
+                  <Text style={{ fontWeight: '700', color: '#fff' }}>{t.markAllRead}</Text>
                 </TouchableOpacity>
               </View>
             </View>
