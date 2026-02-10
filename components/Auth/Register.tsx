@@ -17,8 +17,10 @@ import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function Register() {
+  const { isDark, colors } = useTheme();
   const router = useRouter();
 
   const [nom, setNom] = useState('');
@@ -79,75 +81,150 @@ export default function Register() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <BackgroundOrbs />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-        className="flex-1">
+        style={{ flex: 1 }}>
         <ScrollView
           ref={scrollViewRef}
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'space-between' }}
+          contentContainerStyle={{
+            flexGrow: 1,
+            justifyContent: 'space-between',
+            paddingHorizontal: 24,
+            paddingVertical: 16,
+          }}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          className="px-6 py-4">
-          <View className="items-center">
+          showsVerticalScrollIndicator={false}>
+          <View style={{ alignItems: 'center' }}>
             <Image
               source={require('../../assets/logo-bellacure.png')}
               resizeMode="contain"
-              style={{
-                height: 160,
-                width: 300,
-              }}
+              style={{ height: 160, width: 300 }}
             />
           </View>
 
-          <View className="items-center">
-            <Text className="text-2xl font-extrabold text-slate-800">Créer un compte</Text>
-            <Text className="mt-1 text-center text-sm font-medium text-[#86be3f]">
+          <View style={{ alignItems: 'center' }}>
+            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>
+              Créer un compte
+            </Text>
+            <Text
+              style={{
+                marginTop: 4,
+                textAlign: 'center',
+                fontSize: 13,
+                fontWeight: '500',
+                color: '#86be3f',
+              }}>
               Inscrivez-vous pour commencer !
             </Text>
           </View>
 
-          <View className="gap-y-3">
+          <View style={{ gap: 12 }}>
             <View>
-              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Nom</Text>
+              <Text
+                style={{
+                  marginBottom: 4,
+                  marginLeft: 4,
+                  fontSize: 11,
+                  fontWeight: '700',
+                  color: colors.subtext,
+                }}>
+                Nom
+              </Text>
               <TextInput
-                className="rounded-xl border-2 border-slate-100 bg-white px-4 py-3 text-slate-900 focus:border-[#69d0a1]"
+                style={{
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: colors.border,
+                  backgroundColor: colors.card,
+                  paddingHorizontal: 16,
+                  paddingVertical: 12,
+                  color: colors.text,
+                }}
                 placeholder="Nom"
+                placeholderTextColor={colors.muted}
                 value={nom}
                 onChangeText={setNom}
               />
             </View>
 
             <View>
-              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Prénom</Text>
+              <Text
+                style={{
+                  marginBottom: 4,
+                  marginLeft: 4,
+                  fontSize: 11,
+                  fontWeight: '700',
+                  color: colors.subtext,
+                }}>
+                Prénom
+              </Text>
               <TextInput
-                className="rounded-xl border-2 border-slate-100 bg-white px-4 py-3 text-slate-900 focus:border-[#69d0a1]"
+                style={{
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: colors.border,
+                  backgroundColor: colors.card,
+                  paddingHorizontal: 16,
+                  paddingVertical: 12,
+                  color: colors.text,
+                }}
                 placeholder="Prénom"
+                placeholderTextColor={colors.muted}
                 value={prenom}
                 onChangeText={setPrenom}
               />
             </View>
 
             <View>
-              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Téléphone</Text>
+              <Text
+                style={{
+                  marginBottom: 4,
+                  marginLeft: 4,
+                  fontSize: 11,
+                  fontWeight: '700',
+                  color: colors.subtext,
+                }}>
+                Téléphone
+              </Text>
               <View
-                className="flex-row items-center overflow-hidden rounded-xl border-2 bg-white"
-                style={{ borderColor: isPhoneValid ? '#86be3f' : '#f1f5f9' }}>
-                <View className="border-r border-slate-100 bg-slate-50 px-3 py-3">
-                  <Text className="font-bold text-[#459d77]">+212</Text>
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  overflow: 'hidden',
+                  borderRadius: 12,
+                  borderWidth: 2,
+                  borderColor: isPhoneValid ? '#86be3f' : colors.border,
+                  backgroundColor: colors.card,
+                }}>
+                <View
+                  style={{
+                    borderRightWidth: 1,
+                    borderRightColor: colors.border,
+                    backgroundColor: colors.surface,
+                    paddingHorizontal: 12,
+                    paddingVertical: 12,
+                  }}>
+                  <Text style={{ fontWeight: '700', color: '#459d77' }}>+212</Text>
                 </View>
                 <TextInput
-                  className="flex-1 px-4 py-3 text-slate-900"
+                  style={{
+                    flex: 1,
+                    paddingHorizontal: 16,
+                    paddingVertical: 12,
+                    color: colors.text,
+                  }}
                   placeholder="6 00 00 00 00"
+                  placeholderTextColor={colors.muted}
                   keyboardType="phone-pad"
                   maxLength={9}
                   value={telephone}
                   onChangeText={setTelephone}
                 />
                 {isPhoneValid && (
-                  <View className="pr-3">
+                  <View style={{ paddingRight: 12 }}>
                     <CheckCircle2 size={18} color="#86be3f" />
                   </View>
                 )}
@@ -155,31 +232,46 @@ export default function Register() {
             </View>
 
             <View>
-              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">Mot de passe</Text>
-              <View
-                className="flex-row items-center rounded-xl border-2 bg-white px-4"
+              <Text
                 style={{
+                  marginBottom: 4,
+                  marginLeft: 4,
+                  fontSize: 11,
+                  fontWeight: '700',
+                  color: colors.subtext,
+                }}>
+                Mot de passe
+              </Text>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderRadius: 12,
+                  borderWidth: 2,
                   borderColor: isPasswordValid
                     ? '#86be3f'
                     : password.length > 0
                       ? '#f87171'
-                      : '#f1f5f9',
+                      : colors.border,
+                  backgroundColor: colors.card,
+                  paddingHorizontal: 16,
                 }}>
                 <TextInput
-                  className="flex-1 py-3 text-slate-900"
+                  style={{ flex: 1, paddingVertical: 12, color: colors.text }}
                   placeholder="••••••••"
+                  placeholderTextColor={colors.muted}
                   secureTextEntry={!showPass}
                   value={password}
                   onChangeText={setPassword}
                   onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
                 />
-                <View className="flex-row items-center gap-x-2">
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   {isPasswordValid && <CheckCircle2 size={16} color="#86be3f" />}
                   <TouchableOpacity onPress={() => setShowPass(!showPass)}>
                     {showPass ? (
-                      <EyeOff size={20} color="#94a3b8" />
+                      <EyeOff size={20} color={colors.muted} />
                     ) : (
-                      <Eye size={20} color="#94a3b8" />
+                      <Eye size={20} color={colors.muted} />
                     )}
                   </TouchableOpacity>
                 </View>
@@ -187,38 +279,58 @@ export default function Register() {
             </View>
 
             <View>
-              <Text className="mb-1 ml-1 text-xs font-bold text-slate-700">
+              <Text
+                style={{
+                  marginBottom: 4,
+                  marginLeft: 4,
+                  fontSize: 11,
+                  fontWeight: '700',
+                  color: colors.subtext,
+                }}>
                 Confirmer Mot de passe
               </Text>
               <View
-                className="flex-row items-center rounded-xl border-2 bg-white px-4"
                 style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderRadius: 12,
+                  borderWidth: 2,
                   borderColor: isConfirmValid
                     ? '#86be3f'
                     : confirmPassword.length > 0 && !passwordsMatch
                       ? '#f87171'
-                      : '#f1f5f9',
+                      : colors.border,
+                  backgroundColor: colors.card,
+                  paddingHorizontal: 16,
                 }}>
                 <TextInput
-                  className="flex-1 py-3 text-slate-900"
+                  style={{ flex: 1, paddingVertical: 12, color: colors.text }}
                   placeholder="••••••••"
+                  placeholderTextColor={colors.muted}
                   secureTextEntry={!showConfirm}
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                   onFocus={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
                 />
-                <View className="flex-row items-center gap-x-2">
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                   {isConfirmValid && <CheckCircle2 size={16} color="#86be3f" />}
                   <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)}>
                     {showConfirm ? (
-                      <EyeOff size={20} color="#94a3b8" />
+                      <EyeOff size={20} color={colors.muted} />
                     ) : (
-                      <Eye size={20} color="#94a3b8" />
+                      <Eye size={20} color={colors.muted} />
                     )}
                   </TouchableOpacity>
                 </View>
               </View>
-              <Text className="ml-1 mt-1 text-center text-[10px] text-slate-400">
+              <Text
+                style={{
+                  marginLeft: 4,
+                  marginTop: 4,
+                  textAlign: 'center',
+                  fontSize: 10,
+                  color: colors.muted,
+                }}>
                 Min. 6 caractères, 1 Majuscule, 1 Chiffre
               </Text>
             </View>
@@ -227,20 +339,41 @@ export default function Register() {
               onPress={handleRegister}
               disabled={!isFormValid}
               activeOpacity={0.9}
-              className="mt-2 w-full flex-row items-center justify-center rounded-xl py-4"
-              style={{ backgroundColor: isFormValid ? '#9322e2' : '#e2e8f0' }}>
+              style={{
+                marginTop: 8,
+                width: '100%',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 12,
+                paddingVertical: 16,
+                backgroundColor: isFormValid ? colors.accent : colors.border,
+              }}>
               <Text
-                className="text-center text-lg font-bold"
-                style={{ color: isFormValid ? 'white' : '#94a3b8' }}>
+                style={{
+                  textAlign: 'center',
+                  fontSize: 18,
+                  fontWeight: '700',
+                  color: isFormValid ? '#fff' : colors.muted,
+                }}>
                 S'inscrire
               </Text>
             </TouchableOpacity>
           </View>
 
-          <View className="flex-row items-center justify-center pb-2 pt-4">
-            <Text className="text-base text-slate-500">Déjà un compte ? </Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingBottom: 8,
+              paddingTop: 16,
+            }}>
+            <Text style={{ fontSize: 15, color: colors.subtext }}>Déjà un compte ? </Text>
             <TouchableOpacity onPress={() => router.replace('/')}>
-              <Text className="text-base font-bold text-[#9322e2]">Se connecter</Text>
+              <Text style={{ fontSize: 15, fontWeight: '700', color: colors.accent }}>
+                Se connecter
+              </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
