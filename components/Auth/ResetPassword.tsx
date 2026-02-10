@@ -4,50 +4,86 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Info } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export default function ResetPassword() {
   const router = useRouter();
+  const { colors } = useTheme();
 
   return (
-    <SafeAreaView className="flex-1 bg-white px-6 py-4">
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: colors.background,
+        paddingHorizontal: 24,
+        paddingVertical: 16,
+      }}>
       <BackgroundOrbs />
-      {/* Logo - Absolute positioned at top */}
-      <View className="absolute left-0 right-0 top-12 items-center">
+      {/* Logo */}
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 48, alignItems: 'center' }}>
         <Image
           source={require('../../assets/logo-bellacure.png')}
           resizeMode="contain"
-          style={{
-            height: 160,
-            width: 300,
-          }}
+          style={{ height: 160, width: 300 }}
         />
       </View>
 
-      {/* Content - Centered on full page */}
-      <View className="flex-1 items-center justify-center">
-        {/* Icon Container */}
-        <View className="mb-6 h-24 w-24 items-center justify-center rounded-full bg-[#86be3f]/10">
+      {/* Content */}
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <View
+          style={{
+            marginBottom: 24,
+            height: 96,
+            width: 96,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 48,
+            backgroundColor: '#86be3f15',
+          }}>
           <Info size={48} color="#86be3f" />
         </View>
 
-        {/* Header */}
-        <Text className="mb-3 text-center text-2xl font-extrabold text-slate-800">
+        <Text
+          style={{
+            marginBottom: 12,
+            textAlign: 'center',
+            fontSize: 24,
+            fontWeight: '800',
+            color: colors.text,
+          }}>
           Mot de passe oublié
         </Text>
 
-        {/* Message */}
-        <Text className="px-6 text-center text-sm font-medium leading-6 text-slate-500">
+        <Text
+          style={{
+            paddingHorizontal: 24,
+            textAlign: 'center',
+            fontSize: 13,
+            fontWeight: '500',
+            lineHeight: 22,
+            color: colors.subtext,
+          }}>
           Veuillez contacter le support pour récupérer votre mot de passe.
         </Text>
       </View>
 
-      {/* Button - Absolute positioned at bottom */}
-      <View className="absolute bottom-8 left-6 right-6">
+      {/* Button */}
+      <View style={{ position: 'absolute', bottom: 32, left: 24, right: 24 }}>
         <TouchableOpacity
           onPress={() => router.replace('/')}
           activeOpacity={0.9}
-          className="w-full flex-row items-center justify-center rounded-xl bg-[#9322e2] py-4 shadow-[#9322e2]/40 active:opacity-90">
-          <Text className="text-center text-lg font-bold text-white">Retour à la connexion</Text>
+          style={{
+            width: '100%',
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 12,
+            backgroundColor: colors.accent,
+            paddingVertical: 16,
+          }}>
+          <Text style={{ textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#fff' }}>
+            Retour à la connexion
+          </Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>

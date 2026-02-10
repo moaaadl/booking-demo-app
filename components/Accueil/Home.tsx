@@ -54,7 +54,7 @@ const translations = {
 };
 
 export default function Home() {
-  const { isDark } = useTheme();
+  const { isDark, colors } = useTheme();
   const { language } = useLanguage();
   const t = translations[language];
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function Home() {
       const token = await AsyncStorage.getItem('userToken');
       const [userRes, demandsRes] = await Promise.all([
         axios.get(`${BASE_URL}/api/user`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`${BASE_URL}/api/demands`),
+        axios.get(`${BASE_URL}/api/demands`, { headers: { Authorization: `Bearer ${token}` } }),
       ]);
 
       if (userRes.data?.first_name) {
@@ -122,24 +122,55 @@ export default function Home() {
   };
 
   return (
-    <SafeAreaView className={`flex-1 ${isDark ? 'bg-slate-900' : 'bg-white'}`}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <BackgroundOrbs />
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      <View className="flex-row items-center justify-between px-6 py-4">
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 24,
+          paddingVertical: 16,
+        }}>
         <View>
-          <Text className="text-l font-bold uppercase tracking-widest text-gray-400">
+          <Text
+            style={{
+              fontSize: 11,
+              fontWeight: '700',
+              letterSpacing: 1.5,
+              textTransform: 'uppercase',
+              color: colors.muted,
+            }}>
             {t.hello},
           </Text>
-          <Text className={`text-4xl font-black ${isDark ? 'text-white' : 'text-gray-900'}`}>
-            {firstName}
-          </Text>
+          <Text style={{ fontSize: 36, fontWeight: '900', color: colors.text }}>{firstName}</Text>
         </View>
         <Pressable
           onPress={() => setIsNotificationsVisible(true)}
-          className={`h-12 w-12 items-center justify-center rounded-2xl ${isDark ? 'bg-slate-800' : 'bg-gray-100'}`}>
-          <Bell size={25} color={isDark ? '#fff' : '#160e1b'} />
-          <View className="absolute right-3 top-3 h-3 w-3 rounded-full border-2 border-white bg-[#8CC63F]" />
+          style={{
+            height: 48,
+            width: 48,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 16,
+            backgroundColor: colors.card,
+          }}>
+          <Bell size={25} color={colors.text} />
+          <View
+            style={{
+              position: 'absolute',
+              right: 12,
+              top: 12,
+              height: 10,
+              width: 10,
+              borderRadius: 5,
+              borderWidth: 2,
+              borderColor: colors.background,
+              backgroundColor: '#8CC63F',
+            }}
+          />
         </Pressable>
       </View>
 
@@ -149,10 +180,10 @@ export default function Home() {
       />
 
       <ScrollView
-        className="flex-1 px-6"
+        style={{ flex: 1, paddingHorizontal: 24 }}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={['#9322e2']} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} />
         }>
         {/* --- MAIN ACTION CARD --- */}
         <Pressable
@@ -174,28 +205,50 @@ export default function Home() {
                 <Text className="text-2xl font-bold text-white">{t.selfCare}</Text>
                 <Text className="text-sm text-gray-400">{t.readyForTransform}</Text>
               </View>
-              <View className="h-14 w-14 items-center justify-center rounded-2xl bg-[#9322e2]">
+              <View
+                style={{
+                  height: 56,
+                  width: 56,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 16,
+                  backgroundColor: colors.accent,
+                }}>
                 <ArrowRight size={28} color="white" />
               </View>
             </View>
           </View>
         </Pressable>
 
-        <View className="mt-8">
-          <View className="mb-4 flex-row items-center justify-between">
-            <Text className={`text-lg font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>
+        <View style={{ marginTop: 32 }}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              marginBottom: 16,
+            }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text }}>
               {t.myDemands}
             </Text>
             <Pressable
               onPress={() => router.push('/(tabs)/demande')}
-              style={{ borderRadius: 12 }}
-              className={`border px-4 py-2 active:opacity-70 ${isDark ? 'border-purple-900 bg-purple-900/20' : 'border-purple-100 bg-purple-50/50'}`}>
-              <Text className="text-sm font-bold text-[#9322e2]">{t.seeAll}</Text>
+              style={{
+                borderRadius: 12,
+                borderWidth: 1,
+                borderColor: isDark ? colors.accent + '30' : colors.accent + '20',
+                backgroundColor: isDark ? colors.accent + '15' : colors.accent + '10',
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+              }}>
+              <Text style={{ fontSize: 13, fontWeight: '700', color: colors.accent }}>
+                {t.seeAll}
+              </Text>
             </Pressable>
           </View>
 
           {loading ? (
-            <ActivityIndicator color="#9322e2" />
+            <ActivityIndicator color={colors.accent} />
           ) : demands.filter((d: any) => d.id_status_demande !== 4).length > 0 ? (
             demands
               .filter((item: any) => item.id_status_demande !== 4)
@@ -203,35 +256,75 @@ export default function Home() {
               .map((item: any) => (
                 <View
                   key={item.id_demande_reservation}
-                  style={shadowStyle}
-                  className={`mb-3 flex-row items-center rounded-3xl border p-5 ${isDark ? 'border-gray-800 bg-slate-800' : 'border-gray-100 bg-white'}`}>
+                  style={[
+                    shadowStyle,
+                    {
+                      marginBottom: 12,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      borderRadius: 24,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                      backgroundColor: colors.card,
+                      padding: 20,
+                    },
+                  ]}>
                   <View
-                    className={`h-14 w-14 items-center justify-center rounded-2xl ${isDark ? 'bg-slate-700' : 'bg-purple-50'}`}>
-                    <Sparkles size={20} color="#9322e2" />
+                    style={{
+                      height: 56,
+                      width: 56,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      borderRadius: 16,
+                      backgroundColor: colors.surface,
+                    }}>
+                    <Sparkles size={20} color={colors.accent} />
                   </View>
 
-                  <View className="ml-4 flex-1">
-                    <Text
-                      className={`font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}
-                      numberOfLines={1}>
+                  <View style={{ marginLeft: 16, flex: 1 }}>
+                    <Text style={{ fontWeight: '700', color: colors.text }} numberOfLines={1}>
                       {item.libelle_service.toUpperCase()}
                     </Text>
-                    <View className="mt-1 flex-row items-center">
-                      <Calendar size={12} color="#9ca3af" />
-                      <Text className="ml-1 text-[11px] text-gray-500">
+                    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+                      <Calendar size={12} color={colors.muted} />
+                      <Text style={{ marginLeft: 4, fontSize: 11, color: colors.muted }}>
                         {formatDate(item.date_demande_reservation)}
                       </Text>
                     </View>
                   </View>
 
-                  <View className="items-end">
-                    <Text className="font-black text-[#36795cff]">
+                  <View style={{ alignItems: 'flex-end' }}>
+                    <Text style={{ fontWeight: '900', color: '#36795c' }}>
                       {parseFloat(item.prix_service || 0).toFixed(0)} DH
                     </Text>
                     <View
-                      className={`mt-1 rounded-md px-2 py-0.5 ${item.id_status_demande === 2 ? 'bg-green-100' : 'bg-orange-100'}`}>
+                      style={{
+                        marginTop: 4,
+                        borderRadius: 6,
+                        paddingHorizontal: 8,
+                        paddingVertical: 2,
+                        backgroundColor:
+                          item.id_status_demande === 2
+                            ? isDark
+                              ? '#06543220'
+                              : '#dcfce7'
+                            : isDark
+                              ? '#f59e0b20'
+                              : '#fff7ed',
+                      }}>
                       <Text
-                        className={`text-[8px] font-bold ${item.id_status_demande === 2 ? 'text-green-600' : 'text-orange-600'}`}>
+                        style={{
+                          fontSize: 8,
+                          fontWeight: '700',
+                          color:
+                            item.id_status_demande === 2
+                              ? isDark
+                                ? '#4ade80'
+                                : '#16a34a'
+                              : isDark
+                                ? '#fbbf24'
+                                : '#ea580c',
+                        }}>
                         {item.id_status_demande === 2 ? t.confirmed : t.pending}
                       </Text>
                     </View>
@@ -240,14 +333,23 @@ export default function Home() {
               ))
           ) : (
             <View
-              className={`items-center rounded-3xl border border-dashed p-8 ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
-              <CalendarDays size={40} color={isDark ? '#6b7280' : '#D1D5DB'} />
-              <Text className="mt-2 text-sm font-medium text-gray-400">{t.noDemands}</Text>
+              style={{
+                alignItems: 'center',
+                borderRadius: 24,
+                borderWidth: 1,
+                borderStyle: 'dashed',
+                borderColor: colors.border,
+                padding: 32,
+              }}>
+              <CalendarDays size={40} color={colors.muted} />
+              <Text style={{ marginTop: 8, fontSize: 13, fontWeight: '500', color: colors.muted }}>
+                {t.noDemands}
+              </Text>
             </View>
           )}
         </View>
 
-        <View className="h-24" />
+        <View style={{ height: 96 }} />
       </ScrollView>
     </SafeAreaView>
   );
