@@ -72,9 +72,7 @@ export default function Home() {
       const token = await AsyncStorage.getItem('userToken');
       const [userRes, demandsRes] = await Promise.all([
         axios.get(`${BASE_URL}/api/user`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`${BASE_URL}/api/demands`, {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
+        axios.get(`${BASE_URL}/api/demands`, { headers: { Authorization: `Bearer ${token}` } }),
       ]);
 
       if (userRes.data?.first_name) {
