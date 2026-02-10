@@ -17,6 +17,7 @@ import { BASE_URL } from 'env';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -109,7 +110,11 @@ const Demande = () => {
 
   const fetchData = useCallback(async () => {
     try {
-      const response = await axios.get(`${BASE_URL}/api/demands`);
+      const token = await AsyncStorage.getItem('userToken');
+      const response = await axios.get(`${BASE_URL}/api/demands`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
       setRequests(response.data);
     } catch (error) {
       if (t) Alert.alert(t.error, t.fetchError);
@@ -122,8 +127,6 @@ const Demande = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-
-  // bdl dakchi ta3 moaad
 
   useFocusEffect(
     useCallback(() => {
@@ -339,7 +342,8 @@ const Demande = () => {
                         fontWeight: '600',
                         color: colors.subtext,
                       }}>
-                      {item.horaire_debut_demande_reservation.substring(0, 5)}
+                      {item.horaire_debut_demande_reservation.substring(11, 16)} -{' '}
+                      {item.horaire_fin_demande_reservation.substring(11, 16)}
                     </Text>
                   </View>
                 </View>
