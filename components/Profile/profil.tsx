@@ -87,7 +87,7 @@ const translations = {
 
 export default function Profil() {
   const router = useRouter();
-  const { theme, isDark, setTheme } = useTheme();
+  const { theme, isDark, colors, setTheme } = useTheme();
   const { language, setLanguage } = useLanguage();
 
   // State
@@ -183,13 +183,13 @@ export default function Profil() {
   }, [profile]);
 
   // Helper for text colors based on theme
-  const textColor = isDark ? '#F1F5F9' : '#1E293B';
-  const subTextColor = isDark ? '#94A3B8' : '#64748B';
-  const cardBg = isDark ? 'rgba(30, 41, 59, 0.7)' : 'rgba(255, 255, 255)';
-  const glassBorder = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.6)';
+  const textColor = colors.text;
+  const subTextColor = colors.subtext;
+  const cardBg = colors.card;
+  const glassBorder = colors.border;
 
   return (
-    <View style={[styles.screen, { backgroundColor: isDark ? '#0f172a' : '#F8FAFC' }]}>
+    <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <BackgroundOrbs />
 
@@ -273,11 +273,7 @@ export default function Profil() {
             </View>
 
             {/* Language */}
-            <View
-              style={[
-                localStyles.row,
-                { borderTopWidth: 1, borderTopColor: isDark ? '#334155' : '#f1f5f9' },
-              ]}>
+            <View style={[localStyles.row, { borderTopWidth: 1, borderTopColor: colors.border }]}>
               <View style={[localStyles.iconBox, { backgroundColor: COLORS.green1 + '15' }]}>
                 <Ionicons name="language" size={20} color={COLORS.green1} />
               </View>
@@ -290,7 +286,7 @@ export default function Profil() {
                       localStyles.miniChip,
                       language === lang
                         ? { backgroundColor: COLORS.violet }
-                        : { backgroundColor: isDark ? '#334155' : '#f1f5f9' },
+                        : { backgroundColor: colors.surface },
                     ]}>
                     <Text
                       style={{
@@ -306,13 +302,8 @@ export default function Profil() {
             </View>
 
             {/* Theme */}
-            <View
-              style={[
-                localStyles.row,
-                { borderTopWidth: 1, borderTopColor: isDark ? '#334155' : '#f1f5f9' },
-              ]}>
-              <View
-                style={[localStyles.iconBox, { backgroundColor: isDark ? '#334155' : '#f1f5f9' }]}>
+            <View style={[localStyles.row, { borderTopWidth: 1, borderTopColor: colors.border }]}>
+              <View style={[localStyles.iconBox, { backgroundColor: colors.surface }]}>
                 <Ionicons
                   name={isDark ? 'moon' : 'sunny'}
                   size={20}
@@ -349,7 +340,8 @@ export default function Profil() {
               },
             ]}>
             <TouchableOpacity style={localStyles.row} onPress={() => setChangePassVisible(true)}>
-              <View style={[localStyles.iconBox, { backgroundColor: '#fff7ed' }]}>
+              <View
+                style={[localStyles.iconBox, { backgroundColor: isDark ? '#1a1a1a' : '#fff7ed' }]}>
                 <Ionicons name="lock-closed" size={20} color={COLORS.orange} />
               </View>
               <Text
@@ -366,12 +358,10 @@ export default function Profil() {
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={[
-                localStyles.row,
-                { borderTopWidth: 1, borderTopColor: isDark ? '#334155' : '#f1f5f9' },
-              ]}
+              style={[localStyles.row, { borderTopWidth: 1, borderTopColor: colors.border }]}
               onPress={handleLogout}>
-              <View style={[localStyles.iconBox, { backgroundColor: '#fef2f2' }]}>
+              <View
+                style={[localStyles.iconBox, { backgroundColor: isDark ? '#1a1a1a' : '#fef2f2' }]}>
                 <Ionicons name="log-out" size={20} color={COLORS.red} />
               </View>
               <Text
@@ -390,7 +380,6 @@ export default function Profil() {
       )}
 
       {/* --- MODAL: PROFILE DETAILS --- */}
-      {/* --- MODAL: PROFILE DETAILS --- */}
       <Modal
         visible={detailsVisible}
         transparent
@@ -403,15 +392,14 @@ export default function Profil() {
           onPress={() => setDetailsVisible(false)}>
           {/* This Pressable prevents the click from bubbling up and closing the modal when you click inside the content */}
           <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
-            <View
-              style={[localStyles.modalContent, { backgroundColor: isDark ? '#1e293b' : '#fff' }]}>
+            <View style={[localStyles.modalContent, { backgroundColor: colors.card }]}>
               <View style={{ alignItems: 'center', marginBottom: 10 }}>
                 <View
                   style={{
                     width: 40,
                     height: 4,
                     borderRadius: 2,
-                    backgroundColor: isDark ? '#334155' : '#e2e8f0',
+                    backgroundColor: colors.border,
                   }}
                 />
               </View>
@@ -450,7 +438,7 @@ export default function Profil() {
               <View
                 style={[
                   localStyles.modalContent,
-                  { backgroundColor: isDark ? '#1e293b' : '#fff', paddingBottom: 40 },
+                  { backgroundColor: colors.card, paddingBottom: 40 },
                 ]}>
                 {/* Modal Handle */}
                 <View style={{ alignItems: 'center', marginBottom: 20 }}>
@@ -459,7 +447,7 @@ export default function Profil() {
                       width: 40,
                       height: 4,
                       borderRadius: 2,
-                      backgroundColor: isDark ? '#334155' : '#e2e8f0',
+                      backgroundColor: colors.border,
                     }}
                   />
                 </View>
@@ -513,7 +501,7 @@ export default function Profil() {
                       flex: 1,
                       padding: 16,
                       borderRadius: 16,
-                      backgroundColor: isDark ? '#334155' : '#f1f5f9',
+                      backgroundColor: colors.surface,
                       alignItems: 'center',
                     }}>
                     <Text style={{ fontWeight: '700', color: subTextColor }}>{copy.cancel}</Text>
@@ -550,62 +538,64 @@ export default function Profil() {
 
 // --- Helper Components ---
 
-const InfoRow = ({ label, value, isDark }: any) => (
-  <View
-    style={{
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingVertical: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: isDark ? '#334155' : '#f1f5f9',
-    }}>
-    <Text style={{ color: isDark ? '#94a3b8' : '#64748b', fontWeight: '600' }}>{label}</Text>
-    <Text style={{ color: isDark ? '#fff' : '#0f172a', fontWeight: '700' }}>{value || '-'}</Text>
-  </View>
-);
-
-const PassInput = ({ label, val, setVal, visible, toggle, isDark }: any) => (
-  <View>
-    <Text
-      style={{
-        fontSize: 12,
-        fontWeight: '700',
-        color: isDark ? '#94a3b8' : '#64748b',
-        marginBottom: 6,
-        textTransform: 'uppercase',
-      }}>
-      {label}
-    </Text>
+const InfoRow = ({ label, value, isDark }: any) => {
+  const { colors } = useTheme();
+  return (
     <View
       style={{
         flexDirection: 'row',
-        alignItems: 'center',
-        borderWidth: 1,
-        borderColor: isDark ? '#334155' : '#e2e8f0',
-        borderRadius: 14,
-        backgroundColor: isDark ? '#0f172a' : '#f8fafc',
-        paddingHorizontal: 12,
-        height: 50,
+        justifyContent: 'space-between',
+        paddingVertical: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.border,
       }}>
-      <Ionicons name="lock-closed-outline" size={18} color={isDark ? '#64748b' : '#94a3b8'} />
-      <TextInput
-        value={val}
-        onChangeText={setVal}
-        secureTextEntry={!visible}
-        style={{ flex: 1, marginLeft: 10, color: isDark ? '#fff' : '#0f172a', fontWeight: '600' }}
-        placeholder="••••••••"
-        placeholderTextColor={isDark ? '#475569' : '#cbd5e1'}
-      />
-      <TouchableOpacity onPress={toggle}>
-        <Ionicons
-          name={visible ? 'eye-off' : 'eye'}
-          size={20}
-          color={isDark ? '#64748b' : '#94a3b8'}
-        />
-      </TouchableOpacity>
+      <Text style={{ color: colors.subtext, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: colors.text, fontWeight: '700' }}>{value || '-'}</Text>
     </View>
-  </View>
-);
+  );
+};
+
+const PassInput = ({ label, val, setVal, visible, toggle, isDark }: any) => {
+  const { colors } = useTheme();
+  return (
+    <View>
+      <Text
+        style={{
+          fontSize: 12,
+          fontWeight: '700',
+          color: colors.subtext,
+          marginBottom: 6,
+          textTransform: 'uppercase',
+        }}>
+        {label}
+      </Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          borderWidth: 1,
+          borderColor: colors.border,
+          borderRadius: 14,
+          backgroundColor: colors.background,
+          paddingHorizontal: 12,
+          height: 50,
+        }}>
+        <Ionicons name="lock-closed-outline" size={18} color={colors.muted} />
+        <TextInput
+          value={val}
+          onChangeText={setVal}
+          secureTextEntry={!visible}
+          style={{ flex: 1, marginLeft: 10, color: colors.text, fontWeight: '600' }}
+          placeholder="••••••••"
+          placeholderTextColor={colors.muted}
+        />
+        <TouchableOpacity onPress={toggle}>
+          <Ionicons name={visible ? 'eye-off' : 'eye'} size={20} color={colors.muted} />
+        </TouchableOpacity>
+      </View>
+    </View>
+  );
+};
 
 // --- Local Styles ---
 

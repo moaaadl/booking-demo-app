@@ -36,27 +36,30 @@ const lightColors: ThemeColors = {
 };
 
 const darkColors: ThemeColors = {
-  background: '#0b1220',
-  surface: '#0f172a',
-  card: '#111827',
-  border: '#1f2937',
-  text: '#e5e7eb',
-  subtext: '#cbd5e1',
-  muted: '#9ca3af',
-  accent: '#c084fc',
-  accentMuted: '#a855f7',
+  background: '#000000',
+  surface: '#0a0a0a',
+  card: '#121212',
+  border: '#1f1f1f',
+  text: '#f5f5f5',
+  subtext: '#a0a0a0',
+  muted: '#6b6b6b',
+  accent: '#9322e2',
+  accentMuted: '#c084fc',
 };
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>('light');
+  const [theme, setThemeState] = useState<ThemeMode>('dark');
 
   useEffect(() => {
     const loadTheme = async () => {
       const saved = await AsyncStorage.getItem('theme');
       if (saved === 'dark' || saved === 'light') {
         setThemeState(saved);
+      } else {
+        // No saved preference — persist the default
+        await AsyncStorage.setItem('theme', 'dark');
       }
     };
     loadTheme();
