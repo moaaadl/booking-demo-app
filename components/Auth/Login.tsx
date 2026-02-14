@@ -18,6 +18,7 @@ import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
+import { getExpoPushToken, sendPushTokenToServer } from '../../utils/pushTokenHelper';
 import { useTheme } from '../../contexts/ThemeContext';
 
 export default function Login() {
@@ -63,9 +64,26 @@ export default function Login() {
 
       if (response.data.message) {
         await AsyncStorage.setItem('userToken', response.data.token);
-        if (response.data.user && response.data.user.first_name) {
-          await AsyncStorage.setItem('userName', response.data.user.first_name);
+        if (response.data.user) {
+          if (response.data.user.id) {
+            await AsyncStorage.setItem('userId', String(response.data.user.id));
+          }
+          if (response.data.user.first_name) {
+            await AsyncStorage.setItem('userName', response.data.user.first_name);
+          }
         }
+        
+        // Attempt to register/send push token after login
+        try {
+           const token = await getExpoPushToken();
+           if (token && response.data.user && response.data.user.id) {
+             const userIdStr = String(response.data.user.id);
+             await sendPushTokenToServer(token, userIdStr);
+           }
+        } catch (e) {
+           console.log("Error handling push token on login", e);
+        }
+
         router.replace('/(tabs)/home');
       } else if (response.data.message) {
         router.replace('/(tabs)/home');

@@ -3,11 +3,13 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LanguageProvider } from '../contexts/LanguageContext';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
+import { usePushNotifications } from '../hooks/usePushNotifications';
 
 import '../global.css';
 
 function LayoutWithStatusBar() {
   const { isDark } = useTheme();
+  usePushNotifications();
 
   return (
     <>
