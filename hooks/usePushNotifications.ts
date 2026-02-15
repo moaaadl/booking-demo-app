@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useRef } from 'react';
 import * as Notifications from 'expo-notifications';
 import { useRouter } from 'expo-router';
+import { Alert, Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getExpoPushToken, sendPushTokenToServer } from '../utils/pushTokenHelper';
 
@@ -42,6 +43,14 @@ export function usePushNotifications() {
     notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
       setNotification(notification);
       console.log('Notification reçue :', notification);
+      
+      // AJOUT : Alerte de debug pour confirmer la réception
+      const content = notification.request.content;
+      Alert.alert(
+          content.title || "Notification reçue !",
+          content.body || "Contenu caché",
+          [{ text: "OK" }]
+      );
     });
 
     responseListener.current = Notifications.addNotificationResponseReceivedListener(response => {
