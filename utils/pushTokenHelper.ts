@@ -52,9 +52,12 @@ export async function sendPushTokenToServer(token: string, userId: string) {
         const userToken = await AsyncStorage.getItem('userToken');
 
         if (token && userId) {
-            await axios.post(`${BASE_URL}/api/update-token`, {
-                pushToken: token,
-                userId: userId
+            // Le backend utilise $request->user()->id, donc pas besoin d'envoyer explicitement user_id dans le corps si on a le token d'auth
+            // Mais le contrôleur attend 'token', 'device_name', 'platform'
+            await axios.post(`${BASE_URL}/api/push-tokens/register`, {
+                token: token,
+                device_name: Device.modelName,
+                platform: Platform.OS
             },
             {
                 headers: {
