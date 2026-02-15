@@ -120,6 +120,26 @@ export default function Home() {
       month: 'short',
     });
   };
+  const handleTestNotification = async () => {
+    try {
+      const userToken = await AsyncStorage.getItem('userToken');
+      if (userToken) {
+        await axios.post(
+          `${BASE_URL}/api/test-notification`,
+          {},
+          {
+            headers: { Authorization: `Bearer ${userToken}` },
+          }
+        );
+        alert('Notification sent! Check your notification tray.');
+      } else {
+        alert('You are not logged in.');
+      }
+    } catch (error: any) {
+      console.error('Test Notification Error:', error.response?.data || error.message);
+      alert(`Failed to send: ${error.response?.data?.error || error.message}`);
+    }
+  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -172,6 +192,24 @@ export default function Home() {
             }}
           />
         </Pressable>
+        <Pressable
+        onPress={handleTestNotification}
+        style={({ pressed }) => [
+          shadowStyle,
+          {
+            marginHorizontal: 24,
+            marginTop: 20,
+            backgroundColor: '#9d28e6',
+            paddingVertical: 12,
+            borderRadius: 12,
+            alignItems: 'center',
+            transform: [{ scale: pressed ? 0.98 : 1 }],
+          },
+        ]}>
+        <Text style={{ color: 'white', fontWeight: 'bold', letterSpacing: 1 }}>
+          TEST PUSH NOTIFICATION 🚀
+        </Text>
+      </Pressable>
       </View>
 
       <NotificationsModal
@@ -186,6 +224,7 @@ export default function Home() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} />
         }>
         {/* --- MAIN ACTION CARD --- */}
+        
         <Pressable
           onPress={() => router.push('/(tabs)/reserver')}
           style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.98 : 1 }] }, shadowStyle]}
