@@ -222,7 +222,7 @@ const Demande = () => {
         const dateTimeA = `${a.date_demande_reservation} ${a.horaire_debut_demande_reservation}`;
         const dateTimeB = `${b.date_demande_reservation} ${b.horaire_debut_demande_reservation}`;
 
-        return dateTimeA.localeCompare(dateTimeB);
+        return dateTimeB.localeCompare(dateTimeA);
       });
 
     if (data.length === 0) {

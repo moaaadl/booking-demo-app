@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "823346316233",
+    "project_id": "bellacure",
+    "storage_bucket": "bellacure.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:823346316233:android:eb3618cd59500fb8bd1e18",
+        "android_client_info": {
+          "package_name": "com.bellacure.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBjzd5yDSq86VWQO4olaCHOcvqkr2ZIDtw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
