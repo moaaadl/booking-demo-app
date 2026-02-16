@@ -63,6 +63,7 @@ export default function Home() {
   const [demands, setDemands] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
 
   const fetchData = async () => {
     try {
@@ -70,9 +71,11 @@ export default function Home() {
       if (savedName) setFirstName(savedName);
 
       const token = await AsyncStorage.getItem('userToken');
-      const [userRes, demandsRes] = await Promise.all([
-        axios.get(`${BASE_URL}/api/user`, { headers: { Authorization: `Bearer ${token}` } }),
-        axios.get(`${BASE_URL}/api/demands`, { headers: { Authorization: `Bearer ${token}` } }),
+      const headers = { Authorization: `Bearer ${token}` };
+      const [userRes, demandsRes, notifsRes] = await Promise.all([
+        axios.get(`${BASE_URL}/api/user`, { headers }),
+        axios.get(`${BASE_URL}/api/demands`, { headers }),
+        axios.get(`${BASE_URL}/api/notifications`, { headers }),
       ]);
 
       if (userRes.data?.first_name) {
@@ -80,6 +83,7 @@ export default function Home() {
         await AsyncStorage.setItem('userName', userRes.data.first_name);
       }
       setDemands(demandsRes.data || []);
+      setUnreadCount(notifsRes.data?.unread_count || 0);
     } catch (err) {
       console.error('Home initialization error:', err);
     } finally {
@@ -120,26 +124,6 @@ export default function Home() {
       month: 'short',
     });
   };
-  const handleTestNotification = async () => {
-    try {
-      const userToken = await AsyncStorage.getItem('userToken');
-      if (userToken) {
-        await axios.post(
-          `${BASE_URL}/api/test-notification`,
-          {},
-          {
-            headers: { Authorization: `Bearer ${userToken}` },
-          }
-        );
-        alert('Notification sent! Check your notification tray.');
-      } else {
-        alert('You are not logged in.');
-      }
-    } catch (error: any) {
-      console.error('Test Notification Error:', error.response?.data || error.message);
-      alert(`Failed to send: ${error.response?.data?.error || error.message}`);
-    }
-  };
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
@@ -178,43 +162,28 @@ export default function Home() {
             backgroundColor: colors.card,
           }}>
           <Bell size={25} color={colors.text} />
-          <View
-            style={{
-              position: 'absolute',
-              right: 12,
-              top: 12,
-              height: 10,
-              width: 10,
-              borderRadius: 5,
-              borderWidth: 2,
-              borderColor: colors.background,
-              backgroundColor: '#8CC63F',
-            }}
-          />
+          {unreadCount > 0 && (
+            <View
+              style={{
+                position: 'absolute',
+                right: 12,
+                top: 12,
+                height: 10,
+                width: 10,
+                borderRadius: 5,
+                borderWidth: 2,
+                borderColor: colors.background,
+                backgroundColor: '#8CC63F',
+              }}
+            />
+          )}
         </Pressable>
-        <Pressable
-        onPress={handleTestNotification}
-        style={({ pressed }) => [
-          shadowStyle,
-          {
-            marginHorizontal: 24,
-            marginTop: 20,
-            backgroundColor: '#9d28e6',
-            paddingVertical: 12,
-            borderRadius: 12,
-            alignItems: 'center',
-            transform: [{ scale: pressed ? 0.98 : 1 }],
-          },
-        ]}>
-        <Text style={{ color: 'white', fontWeight: 'bold', letterSpacing: 1 }}>
-          TEST PUSH NOTIFICATION 🚀
-        </Text>
-      </Pressable>
       </View>
 
       <NotificationsModal
         visible={isNotificationsVisible}
         onClose={() => setIsNotificationsVisible(false)}
+        onUnreadCountChange={setUnreadCount}
       />
 
       <ScrollView
@@ -224,7 +193,7 @@ export default function Home() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} />
         }>
         {/* --- MAIN ACTION CARD --- */}
-        
+
         <Pressable
           onPress={() => router.push('/(tabs)/reserver')}
           style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.98 : 1 }] }, shadowStyle]}

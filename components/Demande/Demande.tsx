@@ -157,7 +157,14 @@ const Demande = () => {
         style: 'destructive',
         onPress: async () => {
           try {
-            await axios.put(`${BASE_URL}/api/demands/${id}`, { id_status_demande: 4 });
+            const token = await AsyncStorage.getItem('userToken');
+            await axios.put(
+              `${BASE_URL}/api/demands/${id}`,
+              { id_status_demande: 4 },
+              {
+                headers: { Authorization: `Bearer ${token}` },
+              }
+            );
             setRequests((prev) =>
               prev.map((item) =>
                 item.id_demande_reservation === id ? { ...item, id_status_demande: 4 } : item
@@ -369,7 +376,7 @@ const Demande = () => {
                       {status.label}
                     </Text>
                   </View>
-                  {!isCanceled && status.label !== t.refused && (
+                  {!isCanceled && status.label !== t.refused && status.label !== t.confirmed && (
                     <Pressable
                       onPress={() => handleAnnulerPress(item.id_demande_reservation)}
                       style={{

@@ -50,7 +50,7 @@ const darkColors: ThemeColors = {
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<ThemeMode>('dark');
+  const [theme, setThemeState] = useState<ThemeMode>('light');
 
   useEffect(() => {
     const loadTheme = async () => {
@@ -59,7 +59,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setThemeState(saved);
       } else {
         // No saved preference — persist the default
-        await AsyncStorage.setItem('theme', 'dark');
+        await AsyncStorage.setItem('theme', 'light');
       }
     };
     loadTheme();
