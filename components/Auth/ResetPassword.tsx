@@ -5,10 +5,26 @@ import { Info } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+
+const translations = {
+  Français: {
+    title: 'Mot de passe oublié',
+    description: 'Veuillez contacter le support pour récupérer votre mot de passe.',
+    button: 'Retour à la connexion',
+  },
+  English: {
+    title: 'Forgot password',
+    description: 'Please contact support to recover your password.',
+    button: 'Back to login',
+  },
+};
 
 export default function ResetPassword() {
   const router = useRouter();
   const { colors } = useTheme();
+  const { language } = useLanguage();
+  const t = translations[language];
 
   return (
     <SafeAreaView
@@ -51,7 +67,7 @@ export default function ResetPassword() {
             fontWeight: '800',
             color: colors.text,
           }}>
-          Mot de passe oublié
+          {t.title}
         </Text>
 
         <Text
@@ -63,7 +79,7 @@ export default function ResetPassword() {
             lineHeight: 22,
             color: colors.subtext,
           }}>
-          Veuillez contacter le support pour récupérer votre mot de passe.
+          {t.description}
         </Text>
       </View>
 
@@ -82,7 +98,7 @@ export default function ResetPassword() {
             paddingVertical: 16,
           }}>
           <Text style={{ textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#fff' }}>
-            Retour à la connexion
+            {t.button}
           </Text>
         </TouchableOpacity>
       </View>

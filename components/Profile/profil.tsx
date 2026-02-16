@@ -21,6 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 import { BASE_URL } from 'env'; // Ensure this is correct
 import { useLanguage } from '../../contexts/LanguageContext';
+import { refreshPushTokenLocale } from '../../hooks/usePushNotifications';
 import { useTheme } from '../../contexts/ThemeContext';
 import { BackgroundOrbs } from '../../components/BackgroundOrbs'; // Adjust path if needed
 
@@ -63,6 +64,14 @@ const translations = {
     confirmPassword: 'Confirmer',
     save: 'Enregistrer',
     cancel: 'Annuler',
+    profileTitle: 'Profil',
+    verified: 'VÉRIFIÉ',
+    allFieldsRequired: 'Tous les champs sont requis',
+    passwordMismatch: 'Les mots de passe ne correspondent pas',
+    success: 'Succès',
+    passwordUpdated: 'Mot de passe mis à jour',
+    error: 'Erreur',
+    unknownError: 'Erreur inconnue',
   },
   English: {
     prefs: 'Preferences',
@@ -82,6 +91,14 @@ const translations = {
     confirmPassword: 'Confirm',
     save: 'Save',
     cancel: 'Cancel',
+    profileTitle: 'Profile',
+    verified: 'VERIFIED',
+    allFieldsRequired: 'All fields are required',
+    passwordMismatch: 'Passwords do not match',
+    success: 'Success',
+    passwordUpdated: 'Password updated',
+    error: 'Error',
+    unknownError: 'Unknown error',
   },
 } as const;
 
@@ -94,6 +111,18 @@ export default function Profil() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+
+  // Load saved push notification preference on mount
+  useEffect(() => {
+    AsyncStorage.getItem('push_notifications_enabled').then((val) => {
+      if (val !== null) setNotificationsEnabled(val === 'true');
+    });
+  }, []);
+
+  const handleToggleNotifications = (value: boolean) => {
+    setNotificationsEnabled(value);
+    AsyncStorage.setItem('push_notifications_enabled', value.toString());
+  };
   const [detailsVisible, setDetailsVisible] = useState(false);
   const [changePassVisible, setChangePassVisible] = useState(false);
 
@@ -148,11 +177,11 @@ export default function Profil() {
 
   const handleChangePassword = async () => {
     if (!passForm.current || !passForm.new || !passForm.confirm) {
-      Alert.alert('Erreur', 'Tous les champs sont requis');
+      Alert.alert(copy.error, copy.allFieldsRequired);
       return;
     }
     if (passForm.new !== passForm.confirm) {
-      Alert.alert('Erreur', 'Les mots de passe ne correspondent pas');
+      Alert.alert(copy.error, copy.passwordMismatch);
       return;
     }
 
@@ -168,11 +197,11 @@ export default function Profil() {
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
-      Alert.alert('Succès', 'Mot de passe mis à jour');
+      Alert.alert(copy.success, copy.passwordUpdated);
       setChangePassVisible(false);
       setPassForm({ current: '', new: '', confirm: '' });
     } catch (err: any) {
-      Alert.alert('Erreur', err.response?.data?.message || 'Erreur inconnue');
+      Alert.alert(copy.error, err.response?.data?.message || copy.unknownError);
     } finally {
       setChangingPassword(false);
     }
@@ -213,7 +242,9 @@ export default function Profil() {
               }}>
               {copy.prefs}
             </Text>
-            <Text style={{ fontSize: 36, fontWeight: '900', color: textColor }}>Profil</Text>
+            <Text style={{ fontSize: 36, fontWeight: '900', color: textColor }}>
+              {copy.profileTitle}
+            </Text>
           </View>
 
           {/* Profile Glass Card */}
@@ -234,7 +265,7 @@ export default function Profil() {
                 <Ionicons name="checkmark-circle" size={12} color={COLORS.green2} />
                 <Text
                   style={{ color: COLORS.green2, fontSize: 10, fontWeight: '800', marginLeft: 4 }}>
-                  VERIFIED
+                  {copy.verified}
                 </Text>
               </View>
             </View>
@@ -266,7 +297,7 @@ export default function Profil() {
               </View>
               <Switch
                 value={notificationsEnabled}
-                onValueChange={setNotificationsEnabled}
+                onValueChange={handleToggleNotifications}
                 trackColor={{ false: '#cbd5e1', true: COLORS.violet + '80' }}
                 thumbColor={notificationsEnabled ? COLORS.violet : '#f8fafc'}
               />
@@ -281,7 +312,11 @@ export default function Profil() {
                 {['Français', 'English'].map((lang) => (
                   <TouchableOpacity
                     key={lang}
-                    onPress={() => setLanguage(lang as any)}
+                    onPress={() => {
+                      setLanguage(lang as any);
+                      // Re-register push token with the new locale after a brief delay
+                      setTimeout(() => refreshPushTokenLocale(), 500);
+                    }}
                     style={[
                       localStyles.miniChip,
                       language === lang

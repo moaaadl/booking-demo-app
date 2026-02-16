@@ -128,6 +128,10 @@ const translations = {
     bookingSuccess: 'Votre demande de réservation a été envoyée avec succès.',
     bookingError: 'Une erreur est survenue lors de la réservation.',
     phonePlaceholder: '6 00 00 00 00',
+    pageSubtitle: 'Nouvelle',
+    pageTitle: 'Réservation',
+    userNotConnected: 'Erreur: Utilisateur non connecté ou informations client manquantes',
+    invalidSlot: 'Créneau invalide',
   },
   English: {
     bookSession: 'Book a session',
@@ -158,6 +162,10 @@ const translations = {
     bookingSuccess: 'Your booking request has been sent successfully.',
     bookingError: 'An error occurred during booking.',
     phonePlaceholder: '6 00 00 00 00',
+    pageSubtitle: 'New',
+    pageTitle: 'Booking',
+    userNotConnected: 'Error: User not connected or missing client information',
+    invalidSlot: 'Invalid time slot',
   },
 };
 
@@ -453,12 +461,12 @@ export default function Calendar() {
     }
 
     if (!userInfo || !userInfo.client) {
-      showToast('Erreur: Utilisateur non connecté ou informations client manquantes', 'error');
+      showToast(t.userNotConnected, 'error');
       return;
     }
 
     if (!userInfo || !userInfo.client) {
-      showToast('Erreur: Utilisateur non connecté ou informations client manquantes', 'error');
+      showToast(t.userNotConnected, 'error');
       return;
     }
 
@@ -466,7 +474,7 @@ export default function Calendar() {
       const selectedSlot = availableSlots.find((s) => s.time === selectedTime);
 
       if (!selectedSlot) {
-        showToast('Créneau invalide', 'error');
+        showToast(t.invalidSlot, 'error');
         return;
       }
 
@@ -529,9 +537,9 @@ export default function Calendar() {
               textTransform: 'uppercase',
               color: colors.muted,
             }}>
-            Nouvelle
+            {t.pageSubtitle}
           </Text>
-          <Text style={{ fontSize: 36, fontWeight: '900', color: colors.text }}>Réservation</Text>
+          <Text style={{ fontSize: 36, fontWeight: '900', color: colors.text }}>{t.pageTitle}</Text>
         </View>
       </View>
 

@@ -9,7 +9,6 @@ import { BASE_URL } from '../env';
 export async function getExpoPushToken() {
   let token;
 
-  // Configuration spécifique pour Android (Les chaînes de notification ne sont pas utilisées sur iOS)
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'default',
@@ -18,7 +17,6 @@ export async function getExpoPushToken() {
       lightColor: '#FF231F7C',
     });
   }
-  // Pour iOS, la configuration se fait lors de la demande de permission ci-dessous
 
   if (Device.isDevice) {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
@@ -28,46 +26,53 @@ export async function getExpoPushToken() {
       finalStatus = status;
     }
     if (finalStatus !== 'granted') {
-      // alert('Échec de l\'obtention du token pour les notifications push !');
       return undefined;
     }
 
     try {
-      const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.expoConfig?.slug ?? "calendar-front-mobile-app";
-      token = (await Notifications.getExpoPushTokenAsync({
-        projectId,
-      })).data;
+      const projectId =
+        Constants.expoConfig?.extra?.eas?.projectId ??
+        Constants.expoConfig?.slug ??
+        'calendar-front-mobile-app';
+      token = (
+        await Notifications.getExpoPushTokenAsync({
+          projectId,
+        })
+      ).data;
     } catch (e) {
-      console.error("Erreur lors de la récupération du token", e);
+      console.error('Error getting push token', e);
     }
-  } else {
-    // alert('Vous devez utiliser un appareil physique pour les notifications push');
   }
 
   return token;
 }
 
 export async function sendPushTokenToServer(token: string, userId: string) {
-    try {
-        const userToken = await AsyncStorage.getItem('userToken');
+  try {
+    const userToken = await AsyncStorage.getItem('userToken');
+    const lang = await AsyncStorage.getItem('app_language');
+    // Map app language to locale code: 'English' -> 'en', default 'fr'
+    const locale = lang === 'English' ? 'en' : 'fr';
 
-        if (token && userId) {
-            // Le backend utilise $request->user()->id, donc pas besoin d'envoyer explicitement user_id dans le corps si on a le token d'auth
-            // Mais le contrôleur attend 'token', 'device_name', 'platform'
-            await axios.post(`${BASE_URL}/api/push-tokens/register`, {
-                token: token,
-                device_name: Device.modelName,
-                platform: Platform.OS
-            },
-            {
-                headers: {
-                    Authorization: `Bearer ${userToken}`,
-                    'Content-Type': 'application/json'
-                }
-            });
-            console.log("Token envoyé au serveur avec succès");
+    if (token && userId) {
+      await axios.post(
+        `${BASE_URL}/api/push-tokens/register`,
+        {
+          token: token,
+          device_name: Device.modelName,
+          platform: Platform.OS,
+          locale: locale,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${userToken}`,
+            'Content-Type': 'application/json',
+          },
         }
-    } catch (error) {
-        console.error("Erreur lors de l'envoi du token au serveur :", error);
+      );
+      console.log('Push token sent to server successfully');
     }
+  } catch (error) {
+    console.error('Error sending push token to server:', error);
+  }
 }

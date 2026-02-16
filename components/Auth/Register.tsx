@@ -18,9 +18,49 @@ import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
+
+const translations = {
+  Français: {
+    title: 'Créer un compte',
+    subtitle: 'Inscrivez-vous pour commencer !',
+    lastName: 'Nom',
+    firstName: 'Prénom',
+    phone: 'Téléphone',
+    password: 'Mot de passe',
+    confirmPassword: 'Confirmer Mot de passe',
+    passwordHint: 'Min. 6 caractères, 1 Majuscule, 1 Chiffre',
+    register: "S'inscrire",
+    hasAccount: 'Déjà un compte ? ',
+    login: 'Se connecter',
+    errorTitle: 'Erreur',
+    connectionError: 'Erreur Connexion',
+    serverError: 'Serveur injoignable',
+    unknownError: 'Erreur inconnue',
+  },
+  English: {
+    title: 'Create an account',
+    subtitle: 'Sign up to get started!',
+    lastName: 'Last name',
+    firstName: 'First name',
+    phone: 'Phone',
+    password: 'Password',
+    confirmPassword: 'Confirm Password',
+    passwordHint: 'Min. 6 characters, 1 Uppercase, 1 Number',
+    register: 'Sign up',
+    hasAccount: 'Already have an account? ',
+    login: 'Sign in',
+    errorTitle: 'Error',
+    connectionError: 'Connection Error',
+    serverError: 'Server unreachable',
+    unknownError: 'Unknown error',
+  },
+};
 
 export default function Register() {
   const { isDark, colors } = useTheme();
+  const { language } = useLanguage();
+  const t = translations[language];
   const router = useRouter();
 
   const [nom, setNom] = useState('');
@@ -71,11 +111,11 @@ export default function Register() {
         const serverErrors = err.response.data.errors as Record<string, string[]> | undefined;
         const message = serverErrors
           ? Object.values(serverErrors)[0][0]
-          : err.response.data.message || 'Erreur inconnue';
+          : err.response.data.message || t.unknownError;
 
-        Alert.alert('Erreur', message);
+        Alert.alert(t.errorTitle, message);
       } else {
-        Alert.alert('Erreur Connexion', 'Serveur injoignable');
+        Alert.alert(t.connectionError, t.serverError);
       }
     }
   };
@@ -106,9 +146,7 @@ export default function Register() {
           </View>
 
           <View style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>
-              Créer un compte
-            </Text>
+            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>{t.title}</Text>
             <Text
               style={{
                 marginTop: 4,
@@ -117,7 +155,7 @@ export default function Register() {
                 fontWeight: '500',
                 color: '#86be3f',
               }}>
-              Inscrivez-vous pour commencer !
+              {t.subtitle}
             </Text>
           </View>
 
@@ -131,7 +169,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Nom
+                {t.lastName}
               </Text>
               <TextInput
                 style={{
@@ -143,7 +181,7 @@ export default function Register() {
                   paddingVertical: 12,
                   color: colors.text,
                 }}
-                placeholder="Nom"
+                placeholder={t.lastName}
                 placeholderTextColor={colors.muted}
                 value={nom}
                 onChangeText={setNom}
@@ -159,7 +197,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Prénom
+                {t.firstName}
               </Text>
               <TextInput
                 style={{
@@ -171,7 +209,7 @@ export default function Register() {
                   paddingVertical: 12,
                   color: colors.text,
                 }}
-                placeholder="Prénom"
+                placeholder={t.firstName}
                 placeholderTextColor={colors.muted}
                 value={prenom}
                 onChangeText={setPrenom}
@@ -187,7 +225,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Téléphone
+                {t.phone}
               </Text>
               <View
                 style={{
@@ -240,7 +278,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Mot de passe
+                {t.password}
               </Text>
               <View
                 style={{
@@ -287,7 +325,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Confirmer Mot de passe
+                {t.confirmPassword}
               </Text>
               <View
                 style={{
@@ -331,7 +369,7 @@ export default function Register() {
                   fontSize: 10,
                   color: colors.muted,
                 }}>
-                Min. 6 caractères, 1 Majuscule, 1 Chiffre
+                {t.passwordHint}
               </Text>
             </View>
 
@@ -356,7 +394,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: isFormValid ? '#fff' : colors.muted,
                 }}>
-                S'inscrire
+                {t.register}
               </Text>
             </TouchableOpacity>
           </View>
@@ -369,10 +407,10 @@ export default function Register() {
               paddingBottom: 8,
               paddingTop: 16,
             }}>
-            <Text style={{ fontSize: 15, color: colors.subtext }}>Déjà un compte ? </Text>
+            <Text style={{ fontSize: 15, color: colors.subtext }}>{t.hasAccount}</Text>
             <TouchableOpacity onPress={() => router.replace('/')}>
               <Text style={{ fontSize: 15, fontWeight: '700', color: colors.accent }}>
-                Se connecter
+                {t.login}
               </Text>
             </TouchableOpacity>
           </View>

@@ -18,7 +18,9 @@ import { BASE_URL } from '../../env';
 interface NotificationItem {
   id: number;
   title: string;
+  title_en: string | null;
   message: string;
+  message_en: string | null;
   date: string;
   time: string;
   read: boolean;
@@ -207,6 +209,10 @@ export default function NotificationsModal({
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => {
                   const { Icon, color, bg } = getIconForType(item.type);
+                  const displayTitle =
+                    language === 'English' && item.title_en ? item.title_en : item.title;
+                  const displayMessage =
+                    language === 'English' && item.message_en ? item.message_en : item.message;
                   return (
                     <View
                       style={{
@@ -244,7 +250,7 @@ export default function NotificationsModal({
                                 fontWeight: '600',
                                 color: item.read ? colors.muted : colors.text,
                               }}>
-                              {item.title}
+                              {displayTitle}
                             </Text>
                             <Text style={{ marginLeft: 8, fontSize: 11, color: colors.muted }}>
                               {formatTimeAgo(item.date, item.time)}
@@ -258,7 +264,7 @@ export default function NotificationsModal({
                               lineHeight: 18,
                               color: item.read ? colors.muted : colors.subtext,
                             }}>
-                            {item.message}
+                            {displayMessage}
                           </Text>
                         </View>
                       </View>
