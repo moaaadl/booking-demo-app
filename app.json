@@ -4,7 +4,7 @@
     "slug": "calendar-front-mobile-app",
     "version": "1.0.0",
     "web": {
-      "favicon": "./assets/bellacure-logo.jpeg"
+      "favicon": "./assets/bellacure-logo.png"
     },
     "experiments": {
       "tsconfigPaths": true
@@ -21,7 +21,7 @@
       ]
     ],
     "orientation": "portrait",
-    "icon": "./assets/bellacure-logo.jpeg",
+    "icon": "./assets/bellacure-logo.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
@@ -36,7 +36,7 @@
       "package": "com.bellacure.app",
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/bellacure-logo.jpeg",
+        "foregroundImage": "./assets/bellacure-logo.png",
         "backgroundColor": "#ffffff"
       }
     },
