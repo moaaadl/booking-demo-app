@@ -1,28 +1,8 @@
-import {
-  View,
-  Text,
-  Image,
-  ScrollView,
-  StatusBar,
-  Pressable,
-  RefreshControl,
-  ActivityIndicator,
-  DeviceEventEmitter,
-} from 'react-native';
 import React, { useEffect, useState, useCallback } from 'react';
+import { View, Text, Image, ScrollView, StatusBar, Pressable, RefreshControl, ActivityIndicator, DeviceEventEmitter, } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import {
-  Bell,
-  Calendar,
-  Sparkles,
-  ArrowRight,
-  CalendarDays,
-  Clock,
-  CheckCircle2,
-  Timer,
-  Star,
-} from 'lucide-react-native';
+import { Bell, Calendar, Sparkles, ArrowRight, CalendarDays, Clock, CheckCircle2, Timer, Star, } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
@@ -33,12 +13,22 @@ import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
+// ─── Styles et configurations statiques ────────────────────────────
 const shadowStyle = {
   elevation: 4,
   shadowOffset: { width: 0, height: 4 },
   shadowOpacity: 0.1,
   shadowRadius: 8,
 };
+
+const SERVICE_COLORS = [
+  { bg: '#8B5CF620', accent: '#8B5CF6' },
+  { bg: '#EC489920', accent: '#EC4899' },
+  { bg: '#06B6D420', accent: '#06B6D4' },
+  { bg: '#F59E0B20', accent: '#F59E0B' },
+  { bg: '#10B98120', accent: '#10B981' },
+  { bg: '#6366F120', accent: '#6366F1' },
+];
 
 const translations = {
   Français: {
@@ -95,21 +85,14 @@ const translations = {
   },
 };
 
-// Service icon colors for the carousel
-const SERVICE_COLORS = [
-  { bg: '#8B5CF620', accent: '#8B5CF6' },
-  { bg: '#EC489920', accent: '#EC4899' },
-  { bg: '#06B6D420', accent: '#06B6D4' },
-  { bg: '#F59E0B20', accent: '#F59E0B' },
-  { bg: '#10B98120', accent: '#10B981' },
-  { bg: '#6366F120', accent: '#6366F1' },
-];
-
+// ─── Composant Home ────────────────────────────────────────────────
 export default function Home() {
   const { isDark, colors } = useTheme();
   const { language } = useLanguage();
   const t = translations[language];
   const router = useRouter();
+
+  // ─── États ───────────────────────────────────────────────────────
   const [firstName, setFirstName] = useState('Invité');
   const [isNotificationsVisible, setIsNotificationsVisible] = useState(false);
   const [demands, setDemands] = useState([]);
@@ -119,13 +102,17 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
 
+  // ─── Chargement des données ──────────────────────────────────────
   const fetchData = async () => {
     try {
+      // Charger le nom depuis le cache pour un affichage immédiat
       const savedName = await AsyncStorage.getItem('userName');
       if (savedName) setFirstName(savedName);
 
       const token = await AsyncStorage.getItem('userToken');
       const headers = { Authorization: `Bearer ${token}` };
+
+      // Requêtes parallèles pour optimiser le temps de chargement
       const [userRes, demandsRes, notifsRes, servicesRes, bookingsRes] = await Promise.all([
         axios.get(`${BASE_URL}/api/user`, { headers }),
         axios.get(`${BASE_URL}/api/demands`, { headers }),
@@ -143,7 +130,7 @@ export default function Home() {
       setServices(servicesRes.data || []);
       setBookings(bookingsRes.data || []);
     } catch (err) {
-      console.error('Home initialization error:', err);
+      console.error('Erreur chargement Home:', err);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -154,17 +141,20 @@ export default function Home() {
     fetchData();
   }, []);
 
+  // Rafraîchir les données quand l'écran prend le focus
   useFocusEffect(
     useCallback(() => {
       fetchData();
     }, [])
   );
 
+  // Rafraîchir toutes les 30s
   useEffect(() => {
     const interval = setInterval(fetchData, 30000);
     return () => clearInterval(interval);
   }, []);
 
+  // Écouter les événements globaux
   useEffect(() => {
     const sub = DeviceEventEmitter.addListener('demands:changed', fetchData);
     return () => sub.remove();
@@ -175,6 +165,7 @@ export default function Home() {
     fetchData();
   };
 
+  // ─── Helpers d'affichage ─────────────────────────────────────────
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     return date.toLocaleDateString(language === 'Français' ? 'fr-FR' : 'en-US', {
@@ -189,7 +180,7 @@ export default function Home() {
     return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
   };
 
-  // Compute next upcoming confirmed booking
+  // Calcul du prochain rendez-vous confirmé
   const todayStr = new Date().toISOString().split('T')[0];
   const upcomingBookings = bookings
     .filter((b: any) => b.date >= todayStr && b.status === 2)
@@ -202,24 +193,24 @@ export default function Home() {
     const target = new Date(dateStr.split('T')[0]);
     target.setHours(0, 0, 0, 0);
     const diffDays = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+
     if (diffDays === 0) return t.today;
     if (diffDays === 1) return t.tomorrow;
     return `${t.in} ${diffDays} ${diffDays > 1 ? t.days : t.day}`;
   };
 
-  // Stats
+  // Stats rapides
   const confirmedCount = demands.filter((d: any) => d.id_status_demande === 2).length;
-  const pendingCount = demands.filter(
-    (d: any) => d.id_status_demande === 1 || d.id_status_demande === 3
-  ).length;
+  const pendingCount = demands.filter((d: any) => [1, 3].includes(d.id_status_demande)).length;
   const completedCount = demands.filter((d: any) => d.id_status_demande === 4).length;
 
+  // ─── Rendu ───────────────────────────────────────────────────────
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <BackgroundOrbs />
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
-      {/* ─── HEADER ────────────────────────── */}
+      {/* En-tête */}
       <View
         style={{
           flexDirection: 'row',
@@ -282,7 +273,7 @@ export default function Home() {
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} colors={[colors.accent]} />
         }>
-        {/* ─── MAIN ACTION CARD ─────────────── */}
+        {/* Carte principale */}
         <Pressable
           onPress={() => router.push('/(tabs)/reserver')}
           style={({ pressed }) => [{ transform: [{ scale: pressed ? 0.98 : 1 }] }, shadowStyle]}
@@ -317,16 +308,10 @@ export default function Home() {
           </View>
         </Pressable>
 
-        {/* ─── NEXT APPOINTMENT ─────────────── */}
+        {/* Prochain RDV */}
         {nextBooking && (
           <View style={{ marginTop: 24 }}>
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: '700',
-                color: colors.text,
-                marginBottom: 12,
-              }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: 12 }}>
               {t.nextAppointment}
             </Text>
             <LinearGradient
@@ -400,12 +385,7 @@ export default function Home() {
                     paddingHorizontal: 12,
                     paddingVertical: 6,
                   }}>
-                  <Text
-                    style={{
-                      fontSize: 11,
-                      fontWeight: '800',
-                      color: '#22c55e',
-                    }}>
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: '#22c55e' }}>
                     {getCountdownLabel(nextBooking.date)}
                   </Text>
                 </View>
@@ -414,143 +394,51 @@ export default function Home() {
           </View>
         )}
 
-        {/* ─── QUICK STATS ─────────────────── */}
+        {/* Stats rapides */}
         {!loading && demands.length > 0 && (
           <View style={{ marginTop: 24 }}>
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: '700',
-                color: colors.text,
-                marginBottom: 12,
-              }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: 12 }}>
               {t.quickStats}
             </Text>
             <View style={{ flexDirection: 'row', gap: 10 }}>
-              {/* Total sessions */}
-              <View
-                style={[
-                  shadowStyle,
-                  {
-                    flex: 1,
-                    borderRadius: 20,
-                    padding: 16,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    backgroundColor: colors.card,
-                    alignItems: 'center',
-                  },
-                ]}>
-                <View
-                  style={{
-                    height: 40,
-                    width: 40,
-                    borderRadius: 12,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: '#8B5CF620',
-                    marginBottom: 8,
-                  }}>
-                  <Star size={18} color="#8B5CF6" />
-                </View>
-                <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text }}>
-                  {demands.length}
-                </Text>
-                <Text
-                  style={{ fontSize: 10, fontWeight: '600', color: colors.muted, marginTop: 2 }}>
-                  {t.totalSessions}
-                </Text>
-              </View>
-
-              {/* Upcoming */}
-              <View
-                style={[
-                  shadowStyle,
-                  {
-                    flex: 1,
-                    borderRadius: 20,
-                    padding: 16,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    backgroundColor: colors.card,
-                    alignItems: 'center',
-                  },
-                ]}>
-                <View
-                  style={{
-                    height: 40,
-                    width: 40,
-                    borderRadius: 12,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: '#F59E0B20',
-                    marginBottom: 8,
-                  }}>
-                  <Timer size={18} color="#F59E0B" />
-                </View>
-                <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text }}>
-                  {confirmedCount + pendingCount}
-                </Text>
-                <Text
-                  style={{ fontSize: 10, fontWeight: '600', color: colors.muted, marginTop: 2 }}>
-                  {t.upcomingLabel}
-                </Text>
-              </View>
-
-              {/* Completed */}
-              <View
-                style={[
-                  shadowStyle,
-                  {
-                    flex: 1,
-                    borderRadius: 20,
-                    padding: 16,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    backgroundColor: colors.card,
-                    alignItems: 'center',
-                  },
-                ]}>
-                <View
-                  style={{
-                    height: 40,
-                    width: 40,
-                    borderRadius: 12,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: '#10B98120',
-                    marginBottom: 8,
-                  }}>
-                  <CheckCircle2 size={18} color="#10B981" />
-                </View>
-                <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text }}>
-                  {completedCount}
-                </Text>
-                <Text
-                  style={{ fontSize: 10, fontWeight: '600', color: colors.muted, marginTop: 2 }}>
-                  {t.completedLabel}
-                </Text>
-              </View>
+              <StatsCard
+                icon={Star}
+                color="#8B5CF6"
+                bg="#8B5CF620"
+                value={demands.length}
+                label={t.totalSessions}
+                colors={colors}
+              />
+              <StatsCard
+                icon={Timer}
+                color="#F59E0B"
+                bg="#F59E0B20"
+                value={confirmedCount + pendingCount}
+                label={t.upcomingLabel}
+                colors={colors}
+              />
+              <StatsCard
+                icon={CheckCircle2}
+                color="#10B981"
+                bg="#10B98120"
+                value={completedCount}
+                label={t.completedLabel}
+                colors={colors}
+              />
             </View>
           </View>
         )}
 
-        {/* ─── SERVICES CAROUSEL ───────────── */}
+        {/* Carousel Services */}
         {services.length > 0 && (
           <View style={{ marginTop: 24 }}>
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: '700',
-                color: colors.text,
-                marginBottom: 12,
-              }}>
+            <Text style={{ fontSize: 18, fontWeight: '700', color: colors.text, marginBottom: 12 }}>
               {t.ourServices}
             </Text>
             <View style={{ marginHorizontal: -24 }}>
               <ScrollView
-                horizontal={true}
-                nestedScrollEnabled={true}
+                horizontal
+                nestedScrollEnabled
                 showsHorizontalScrollIndicator={false}
                 contentContainerStyle={{ paddingHorizontal: 24 }}>
                 {services.map((service: any, index: number) => {
@@ -596,12 +484,7 @@ export default function Home() {
                           {service.libelle_service}
                         </Text>
                         {service.prix_service && (
-                          <Text
-                            style={{
-                              fontSize: 12,
-                              fontWeight: '800',
-                              color: colorSet.accent,
-                            }}>
+                          <Text style={{ fontSize: 12, fontWeight: '800', color: colorSet.accent }}>
                             {parseFloat(service.prix_service).toFixed(0)} {t.dh}
                           </Text>
                         )}
@@ -613,12 +496,7 @@ export default function Home() {
                             paddingVertical: 6,
                             alignItems: 'center',
                           }}>
-                          <Text
-                            style={{
-                              fontSize: 11,
-                              fontWeight: '700',
-                              color: colorSet.accent,
-                            }}>
+                          <Text style={{ fontSize: 11, fontWeight: '700', color: colorSet.accent }}>
                             {t.bookNow}
                           </Text>
                         </View>
@@ -631,7 +509,7 @@ export default function Home() {
           </View>
         )}
 
-        {/* ─── MY DEMANDS ──────────────────── */}
+        {/* Mes Demandes */}
         <View style={{ marginTop: 32 }}>
           <View
             style={{
@@ -666,82 +544,14 @@ export default function Home() {
               .filter((item: any) => item.id_status_demande !== 4)
               .slice(0, 3)
               .map((item: any) => (
-                <View
+                <DemandCard
                   key={item.id_demande_reservation}
-                  style={[
-                    shadowStyle,
-                    {
-                      marginBottom: 12,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      borderRadius: 24,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      backgroundColor: colors.card,
-                      padding: 20,
-                    },
-                  ]}>
-                  <View
-                    style={{
-                      height: 56,
-                      width: 56,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      borderRadius: 16,
-                      backgroundColor: colors.surface,
-                    }}>
-                    <Sparkles size={20} color={colors.accent} />
-                  </View>
-
-                  <View style={{ marginLeft: 16, flex: 1 }}>
-                    <Text style={{ fontWeight: '700', color: colors.text }} numberOfLines={1}>
-                      {item.libelle_service.toUpperCase()}
-                    </Text>
-                    <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-                      <Calendar size={12} color={colors.muted} />
-                      <Text style={{ marginLeft: 4, fontSize: 11, color: colors.muted }}>
-                        {formatDate(item.date_demande_reservation)}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={{ fontWeight: '900', color: '#36795c' }}>
-                      {parseFloat(item.prix_service || 0).toFixed(0)} DH
-                    </Text>
-                    <View
-                      style={{
-                        marginTop: 4,
-                        borderRadius: 6,
-                        paddingHorizontal: 8,
-                        paddingVertical: 2,
-                        backgroundColor:
-                          item.id_status_demande === 2
-                            ? isDark
-                              ? '#06543220'
-                              : '#dcfce7'
-                            : isDark
-                              ? '#f59e0b20'
-                              : '#fff7ed',
-                      }}>
-                      <Text
-                        style={{
-                          fontSize: 8,
-                          fontWeight: '700',
-                          color:
-                            item.id_status_demande === 2
-                              ? isDark
-                                ? '#4ade80'
-                                : '#16a34a'
-                              : isDark
-                                ? '#fbbf24'
-                                : '#ea580c',
-                        }}>
-                        {item.id_status_demande === 2 ? t.confirmed : t.pending}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
+                  item={item}
+                  isDark={isDark}
+                  colors={colors}
+                  t={t}
+                  formatDate={formatDate}
+                />
               ))
           ) : (
             <View
@@ -760,9 +570,118 @@ export default function Home() {
             </View>
           )}
         </View>
-
         <View style={{ height: 96 }} />
       </ScrollView>
     </SafeAreaView>
   );
 }
+
+// ─── Composants d'aide ─────────────────────────────────────────────
+const StatsCard = ({ icon: Icon, color, bg, value, label, colors }: any) => (
+  <View
+    style={[
+      shadowStyle,
+      {
+        flex: 1,
+        borderRadius: 20,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.card,
+        alignItems: 'center',
+      },
+    ]}>
+    <View
+      style={{
+        height: 40,
+        width: 40,
+        borderRadius: 12,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: bg,
+        marginBottom: 8,
+      }}>
+      <Icon size={18} color={color} />
+    </View>
+    <Text style={{ fontSize: 22, fontWeight: '900', color: colors.text }}>{value}</Text>
+    <Text style={{ fontSize: 10, fontWeight: '600', color: colors.muted, marginTop: 2 }}>
+      {label}
+    </Text>
+  </View>
+);
+
+const DemandCard = ({ item, isDark, colors, t, formatDate }: any) => (
+  <View
+    style={[
+      shadowStyle,
+      {
+        marginBottom: 12,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 24,
+        borderWidth: 1,
+        borderColor: colors.border,
+        backgroundColor: colors.card,
+        padding: 20,
+      },
+    ]}>
+    <View
+      style={{
+        height: 56,
+        width: 56,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 16,
+        backgroundColor: colors.surface,
+      }}>
+      <Sparkles size={20} color={colors.accent} />
+    </View>
+    <View style={{ marginLeft: 16, flex: 1 }}>
+      <Text style={{ fontWeight: '700', color: colors.text }} numberOfLines={1}>
+        {item.libelle_service.toUpperCase()}
+      </Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
+        <Calendar size={12} color={colors.muted} />
+        <Text style={{ marginLeft: 4, fontSize: 11, color: colors.muted }}>
+          {formatDate(item.date_demande_reservation)}
+        </Text>
+      </View>
+    </View>
+    <View style={{ alignItems: 'flex-end' }}>
+      <Text style={{ fontWeight: '900', color: '#36795c' }}>
+        {parseFloat(item.prix_service || 0).toFixed(0)} DH
+      </Text>
+      <View
+        style={{
+          marginTop: 4,
+          borderRadius: 6,
+          paddingHorizontal: 8,
+          paddingVertical: 2,
+          backgroundColor:
+            item.id_status_demande === 2
+              ? isDark
+                ? '#06543220'
+                : '#dcfce7'
+              : isDark
+                ? '#f59e0b20'
+                : '#fff7ed',
+        }}>
+        <Text
+          style={{
+            fontSize: 8,
+            fontWeight: '700',
+            color:
+              item.id_status_demande === 2
+                ? isDark
+                  ? '#4ade80'
+                  : '#16a34a'
+                : isDark
+                  ? '#fbbf24'
+                  : '#ea580c',
+          }}>
+          {item.id_status_demande === 2 ? t.confirmed : t.pending}
+        </Text>
+      </View>
+    </View>
+  </View>
+);

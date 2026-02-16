@@ -6,9 +6,10 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BASE_URL } from '../env';
 
+// ─── Récupération du token Expo Push ───────────────────────────────
+// Configure le canal de notification Android, demande les permissions
+// nécessaires, puis retourne le token Expo Push unique de l'appareil
 export async function getExpoPushToken() {
-  let token;
-
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'default',
@@ -18,50 +19,46 @@ export async function getExpoPushToken() {
     });
   }
 
-  if (Device.isDevice) {
-    const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    let finalStatus = existingStatus;
-    if (existingStatus !== 'granted') {
-      const { status } = await Notifications.requestPermissionsAsync();
-      finalStatus = status;
-    }
-    if (finalStatus !== 'granted') {
-      return undefined;
-    }
+  if (!Device.isDevice) return undefined;
 
-    try {
-      const projectId =
-        Constants.expoConfig?.extra?.eas?.projectId ??
-        Constants.expoConfig?.slug ??
-        'calendar-front-mobile-app';
-      token = (
-        await Notifications.getExpoPushTokenAsync({
-          projectId,
-        })
-      ).data;
-    } catch (e) {
-      console.error('Error getting push token', e);
-    }
+  const { status: existingStatus } = await Notifications.getPermissionsAsync();
+  let finalStatus = existingStatus;
+
+  if (existingStatus !== 'granted') {
+    const { status } = await Notifications.requestPermissionsAsync();
+    finalStatus = status;
   }
 
-  return token;
+  if (finalStatus !== 'granted') return undefined;
+
+  try {
+    const projectId =
+      Constants.expoConfig?.extra?.eas?.projectId ??
+      Constants.expoConfig?.slug ??
+      'calendar-front-mobile-app';
+    return (await Notifications.getExpoPushTokenAsync({ projectId })).data;
+  } catch (_) {
+    return undefined;
+  }
 }
 
+// ─── Envoi du token au serveur ─────────────────────────────────────
+// Enregistre le token push côté backend avec les infos de l'appareil
+// et la langue choisie par l'utilisateur (pour les notifications bilingues)
 export async function sendPushTokenToServer(token: string, userId: string) {
   try {
     const userToken = await AsyncStorage.getItem('userToken');
     const lang = await AsyncStorage.getItem('app_language');
-    // Map app language to locale code: 'English' -> 'en', default 'fr'
     const locale = lang === 'English' ? 'en' : 'fr';
 
     if (token && userId) {
       await axios.post(
         `${BASE_URL}/api/push-tokens/register`,
         {
-          token: token,
+          token,
           device_name: Device.modelName,
           platform: Platform.OS,
-          locale: locale,
+          locale,
         },
         {
           headers: {
@@ -70,9 +67,6 @@ export async function sendPushTokenToServer(token: string, userId: string) {
           },
         }
       );
-      console.log('Push token sent to server successfully');
     }
-  } catch (error) {
-    console.error('Error sending push token to server:', error);
-  }
+  } catch (_) {}
 }

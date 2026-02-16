@@ -1,15 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Alert,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Image,
-  ScrollView,
-} from 'react-native';
+import { View, Text, TextInput, Alert, TouchableOpacity, KeyboardAvoidingView, Platform, Image, ScrollView, } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
 import axios from 'axios';
@@ -20,6 +10,7 @@ import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
+// ─── Traductions ───────────────────────────────────────────────────
 const translations = {
   Français: {
     title: 'Créer un compte',
@@ -57,62 +48,52 @@ const translations = {
   },
 };
 
+// ─── Écran d'inscription ───────────────────────────────────────────
 export default function Register() {
-  const { isDark, colors } = useTheme();
+  const { colors } = useTheme();
   const { language } = useLanguage();
   const t = translations[language];
   const router = useRouter();
+  const scrollViewRef = useRef<ScrollView>(null);
 
+  // ─── État du formulaire ────────────────────────────────────────
   const [nom, setNom] = useState('');
   const [prenom, setPrenom] = useState('');
   const [telephone, setTelephone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const scrollViewRef = useRef<ScrollView>(null);
-
+  // ─── Validation en temps réel ──────────────────────────────────
   const isPhoneValid = /^[67]\d{8}$/.test(telephone);
   const isPasswordValid = password.length >= 6 && /[A-Z]/.test(password) && /[0-9]/.test(password);
   const passwordsMatch = confirmPassword === password && confirmPassword !== '';
   const isConfirmValid = isPasswordValid && passwordsMatch;
   const isFormValid = nom && prenom && isPhoneValid && isPasswordValid && isConfirmValid;
 
+  // ─── Soumission du formulaire ──────────────────────────────────
   const handleRegister = async () => {
     if (!isFormValid) return;
 
     try {
       const response = await axios.post(
         `${BASE_URL}/api/register`,
-        {
-          first_name: prenom,
-          last_name: nom,
-          telephone: telephone,
-          password: password,
-        },
-        {
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-        }
+        { first_name: prenom, last_name: nom, telephone, password },
+        { headers: { Accept: 'application/json', 'Content-Type': 'application/json' } }
       );
 
-      console.log('Token:', response.data.access_token);
       await AsyncStorage.setItem('userToken', response.data.access_token);
-      if (response.data.user && response.data.user.first_name) {
+      if (response.data.user?.first_name) {
         await AsyncStorage.setItem('userName', response.data.user.first_name);
       }
       router.replace('/(tabs)/home');
     } catch (err: any) {
-      if (err.response && err.response.data) {
+      if (err.response?.data) {
         const serverErrors = err.response.data.errors as Record<string, string[]> | undefined;
         const message = serverErrors
           ? Object.values(serverErrors)[0][0]
           : err.response.data.message || t.unknownError;
-
         Alert.alert(t.errorTitle, message);
       } else {
         Alert.alert(t.connectionError, t.serverError);
@@ -120,6 +101,7 @@ export default function Register() {
     }
   };
 
+  // ─── Rendu ─────────────────────────────────────────────────────
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <BackgroundOrbs />
@@ -137,6 +119,7 @@ export default function Register() {
           }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
+          {/* Logo */}
           <View style={{ alignItems: 'center' }}>
             <Image
               source={require('../../assets/logo-bellacure.png')}
@@ -145,6 +128,7 @@ export default function Register() {
             />
           </View>
 
+          {/* Titre et sous-titre */}
           <View style={{ alignItems: 'center' }}>
             <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>{t.title}</Text>
             <Text
@@ -159,7 +143,9 @@ export default function Register() {
             </Text>
           </View>
 
+          {/* Formulaire d'inscription */}
           <View style={{ gap: 12 }}>
+            {/* Champ nom */}
             <View>
               <Text
                 style={{
@@ -188,6 +174,7 @@ export default function Register() {
               />
             </View>
 
+            {/* Champ prénom */}
             <View>
               <Text
                 style={{
@@ -216,6 +203,7 @@ export default function Register() {
               />
             </View>
 
+            {/* Champ téléphone */}
             <View>
               <Text
                 style={{
@@ -269,6 +257,7 @@ export default function Register() {
               </View>
             </View>
 
+            {/* Champ mot de passe */}
             <View>
               <Text
                 style={{
@@ -316,6 +305,7 @@ export default function Register() {
               </View>
             </View>
 
+            {/* Champ confirmation mot de passe */}
             <View>
               <Text
                 style={{
@@ -373,6 +363,7 @@ export default function Register() {
               </Text>
             </View>
 
+            {/* Bouton d'inscription */}
             <TouchableOpacity
               onPress={handleRegister}
               disabled={!isFormValid}
@@ -399,6 +390,7 @@ export default function Register() {
             </TouchableOpacity>
           </View>
 
+          {/* Lien vers la connexion */}
           <View
             style={{
               flexDirection: 'row',

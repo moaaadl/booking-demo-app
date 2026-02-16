@@ -1,32 +1,17 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  Switch,
-  Alert,
-  Modal,
-  ActivityIndicator,
-  TextInput,
-  StyleSheet,
-  Platform,
-  KeyboardAvoidingView,
-  Dimensions,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Switch, Alert, Modal, ActivityIndicator, TextInput, StyleSheet, Platform, KeyboardAvoidingView, } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-import { BASE_URL } from 'env'; // Ensure this is correct
+import { BASE_URL } from 'env';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { refreshPushTokenLocale } from '../../hooks/usePushNotifications';
 import { useTheme } from '../../contexts/ThemeContext';
-import { BackgroundOrbs } from '../../components/BackgroundOrbs'; // Adjust path if needed
+import { BackgroundOrbs } from '../../components/BackgroundOrbs';
 
-// --- Constants ---
-const { width } = Dimensions.get('window');
+// ─── Couleurs et Constantes ────────────────────────────────────────
 const COLORS = {
   violet: '#9322e2',
   green1: '#8CC63F',
@@ -39,11 +24,7 @@ const COLORS = {
   orange: '#f59e0b',
 };
 
-type Profile = {
-  firstName: string;
-  lastName: string;
-  phone: string;
-};
+type Profile = { firstName: string; lastName: string; phone: string };
 
 const translations = {
   Français: {
@@ -102,40 +83,37 @@ const translations = {
   },
 } as const;
 
+// ─── Composant Profil ──────────────────────────────────────────────
 export default function Profil() {
   const router = useRouter();
   const { theme, isDark, colors, setTheme } = useTheme();
   const { language, setLanguage } = useLanguage();
+  const copy = translations[language];
 
-  // State
+  // États
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const [detailsVisible, setDetailsVisible] = useState(false);
+  const [changePassVisible, setChangePassVisible] = useState(false);
 
-  // Load saved push notification preference on mount
+  // État formulaire mot de passe
+  const [passForm, setPassForm] = useState({ current: '', new: '', confirm: '' });
+  const [showPass, setShowPass] = useState({ current: false, new: false, confirm: false });
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  // Charger préférence notification au montage
   useEffect(() => {
     AsyncStorage.getItem('push_notifications_enabled').then((val) => {
       if (val !== null) setNotificationsEnabled(val === 'true');
     });
+    fetchProfile();
   }, []);
 
   const handleToggleNotifications = (value: boolean) => {
     setNotificationsEnabled(value);
     AsyncStorage.setItem('push_notifications_enabled', value.toString());
   };
-  const [detailsVisible, setDetailsVisible] = useState(false);
-  const [changePassVisible, setChangePassVisible] = useState(false);
-
-  // Password Form State
-  const [passForm, setPassForm] = useState({ current: '', new: '', confirm: '' });
-  const [showPass, setShowPass] = useState({ current: false, new: false, confirm: false });
-  const [changingPassword, setChangingPassword] = useState(false);
-
-  const copy = translations[language];
-
-  useEffect(() => {
-    fetchProfile();
-  }, []);
 
   const fetchProfile = async () => {
     setIsLoading(true);
@@ -150,8 +128,7 @@ export default function Profil() {
         lastName: data.last_name || data.lastName || '',
         phone: data.phone || data.telephone || '',
       });
-    } catch (err) {
-      console.log('Error fetching profile', err);
+    } catch (_) {
     } finally {
       setIsLoading(false);
     }
@@ -197,6 +174,7 @@ export default function Profil() {
         },
         { headers: { Authorization: `Bearer ${token}` } }
       );
+
       Alert.alert(copy.success, copy.passwordUpdated);
       setChangePassVisible(false);
       setPassForm({ current: '', new: '', confirm: '' });
@@ -207,16 +185,16 @@ export default function Profil() {
     }
   };
 
-  const initials = useMemo(() => {
-    return `${profile?.firstName?.[0] ?? ''}${profile?.lastName?.[0] ?? ''}`.toUpperCase();
-  }, [profile]);
-
-  // Helper for text colors based on theme
+  const initials = useMemo(
+    () => `${profile?.firstName?.[0] ?? ''}${profile?.lastName?.[0] ?? ''}`.toUpperCase(),
+    [profile]
+  );
   const textColor = colors.text;
   const subTextColor = colors.subtext;
   const cardBg = colors.card;
   const glassBorder = colors.border;
 
+  // ─── Rendu ───────────────────────────────────────────────────────
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -230,7 +208,7 @@ export default function Profil() {
         <ScrollView
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 60, paddingBottom: 100 }}
           showsVerticalScrollIndicator={false}>
-          {/* Header Title */}
+          {/* Titre Header */}
           <View style={{ marginBottom: 25 }}>
             <Text
               style={{
@@ -247,12 +225,12 @@ export default function Profil() {
             </Text>
           </View>
 
-          {/* Profile Glass Card */}
+          {/* Carte Profil */}
           <TouchableOpacity
             activeOpacity={0.9}
             onPress={() => setDetailsVisible(true)}
             style={[localStyles.glassCard, { backgroundColor: cardBg, borderColor: glassBorder }]}>
-            <View className="py-4" style={localStyles.avatarContainer}>
+            <View style={localStyles.avatarContainer}>
               <View style={[localStyles.avatarCircle, { backgroundColor: COLORS.violet }]}>
                 <Text style={localStyles.avatarText}>{initials}</Text>
               </View>
@@ -272,7 +250,7 @@ export default function Profil() {
             <Ionicons name="chevron-forward" size={20} color={COLORS.slate} />
           </TouchableOpacity>
 
-          {/* Preferences Section */}
+          {/* Section Préférences */}
           <View
             style={[
               localStyles.glassCard,
@@ -303,7 +281,7 @@ export default function Profil() {
               />
             </View>
 
-            {/* Language */}
+            {/* Langue */}
             <View style={[localStyles.row, { borderTopWidth: 1, borderTopColor: colors.border }]}>
               <View style={[localStyles.iconBox, { backgroundColor: COLORS.green1 + '15' }]}>
                 <Ionicons name="language" size={20} color={COLORS.green1} />
@@ -314,14 +292,11 @@ export default function Profil() {
                     key={lang}
                     onPress={() => {
                       setLanguage(lang as any);
-                      // Re-register push token with the new locale after a brief delay
                       setTimeout(() => refreshPushTokenLocale(), 500);
                     }}
                     style={[
                       localStyles.miniChip,
-                      language === lang
-                        ? { backgroundColor: COLORS.violet }
-                        : { backgroundColor: colors.surface },
+                      { backgroundColor: language === lang ? COLORS.violet : colors.surface },
                     ]}>
                     <Text
                       style={{
@@ -336,7 +311,7 @@ export default function Profil() {
               </View>
             </View>
 
-            {/* Theme */}
+            {/* Thème */}
             <View style={[localStyles.row, { borderTopWidth: 1, borderTopColor: colors.border }]}>
               <View style={[localStyles.iconBox, { backgroundColor: colors.surface }]}>
                 <Ionicons
@@ -363,7 +338,7 @@ export default function Profil() {
             </View>
           </View>
 
-          {/* Security & Logout */}
+          {/* Section Sécurité & Déconnexion */}
           <View
             style={[
               localStyles.glassCard,
@@ -414,31 +389,23 @@ export default function Profil() {
         </ScrollView>
       )}
 
-      {/* --- MODAL: PROFILE DETAILS --- */}
+      {/* ─── Modals ─────────────────────────────────────────────────── */}
       <Modal
         visible={detailsVisible}
         transparent
         animationType="fade"
         onRequestClose={() => setDetailsVisible(false)}>
-        {/* This TouchableOpacity creates the "Close on click outside" effect */}
         <TouchableOpacity
           style={localStyles.modalOverlay}
           activeOpacity={1}
           onPress={() => setDetailsVisible(false)}>
-          {/* This Pressable prevents the click from bubbling up and closing the modal when you click inside the content */}
           <TouchableOpacity activeOpacity={1} onPress={(e) => e.stopPropagation()}>
             <View style={[localStyles.modalContent, { backgroundColor: colors.card }]}>
               <View style={{ alignItems: 'center', marginBottom: 10 }}>
                 <View
-                  style={{
-                    width: 40,
-                    height: 4,
-                    borderRadius: 2,
-                    backgroundColor: colors.border,
-                  }}
+                  style={{ width: 40, height: 4, borderRadius: 2, backgroundColor: colors.border }}
                 />
               </View>
-
               <View style={localStyles.modalHeader}>
                 <Text style={{ fontSize: 20, fontWeight: '900', color: textColor }}>
                   {copy.modalTitle}
@@ -447,18 +414,16 @@ export default function Profil() {
                   <Ionicons name="close" size={24} color={subTextColor} />
                 </TouchableOpacity>
               </View>
-
               <View style={{ gap: 16 }}>
-                <InfoRow label={copy.lastName} value={profile?.lastName} isDark={isDark} />
-                <InfoRow label={copy.firstName} value={profile?.firstName} isDark={isDark} />
-                <InfoRow label={copy.phone} value={profile?.phone} isDark={isDark} />
+                <InfoRow label={copy.lastName} value={profile?.lastName} theme={colors} />
+                <InfoRow label={copy.firstName} value={profile?.firstName} theme={colors} />
+                <InfoRow label={copy.phone} value={profile?.phone} theme={colors} />
               </View>
             </View>
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
 
-      {/* --- MODAL: CHANGE PASSWORD --- */}
       <Modal
         visible={changePassVisible}
         transparent
@@ -475,7 +440,6 @@ export default function Profil() {
                   localStyles.modalContent,
                   { backgroundColor: colors.card, paddingBottom: 40 },
                 ]}>
-                {/* Modal Handle */}
                 <View style={{ alignItems: 'center', marginBottom: 20 }}>
                   <View
                     style={{
@@ -486,7 +450,6 @@ export default function Profil() {
                     }}
                   />
                 </View>
-
                 <View
                   style={{
                     flexDirection: 'row',
@@ -509,7 +472,7 @@ export default function Profil() {
                     setVal={(t: any) => setPassForm((p) => ({ ...p, current: t }))}
                     visible={showPass.current}
                     toggle={() => setShowPass((p) => ({ ...p, current: !p.current }))}
-                    isDark={isDark}
+                    theme={colors}
                   />
                   <PassInput
                     label={copy.newPassword}
@@ -517,7 +480,7 @@ export default function Profil() {
                     setVal={(t: any) => setPassForm((p) => ({ ...p, new: t }))}
                     visible={showPass.new}
                     toggle={() => setShowPass((p) => ({ ...p, new: !p.new }))}
-                    isDark={isDark}
+                    theme={colors}
                   />
                   <PassInput
                     label={copy.confirmPassword}
@@ -525,7 +488,7 @@ export default function Profil() {
                     setVal={(t: any) => setPassForm((p) => ({ ...p, confirm: t }))}
                     visible={showPass.confirm}
                     toggle={() => setShowPass((p) => ({ ...p, confirm: !p.confirm }))}
-                    isDark={isDark}
+                    theme={colors}
                   />
                 </View>
 
@@ -571,73 +534,62 @@ export default function Profil() {
   );
 }
 
-// --- Helper Components ---
+// ─── Composants d'aide ─────────────────────────────────────────────
+const InfoRow = ({ label, value, theme }: any) => (
+  <View
+    style={{
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.border,
+    }}>
+    <Text style={{ color: theme.subtext, fontWeight: '600' }}>{label}</Text>
+    <Text style={{ color: theme.text, fontWeight: '700' }}>{value || '-'}</Text>
+  </View>
+);
 
-const InfoRow = ({ label, value, isDark }: any) => {
-  const { colors } = useTheme();
-  return (
+const PassInput = ({ label, val, setVal, visible, toggle, theme }: any) => (
+  <View>
+    <Text
+      style={{
+        fontSize: 12,
+        fontWeight: '700',
+        color: theme.subtext,
+        marginBottom: 6,
+        textTransform: 'uppercase',
+      }}>
+      {label}
+    </Text>
     <View
       style={{
         flexDirection: 'row',
-        justifyContent: 'space-between',
-        paddingVertical: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: colors.border,
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: theme.border,
+        borderRadius: 14,
+        backgroundColor: theme.background,
+        paddingHorizontal: 12,
+        height: 50,
       }}>
-      <Text style={{ color: colors.subtext, fontWeight: '600' }}>{label}</Text>
-      <Text style={{ color: colors.text, fontWeight: '700' }}>{value || '-'}</Text>
+      <Ionicons name="lock-closed-outline" size={18} color={theme.muted} />
+      <TextInput
+        value={val}
+        onChangeText={setVal}
+        secureTextEntry={!visible}
+        style={{ flex: 1, marginLeft: 10, color: theme.text, fontWeight: '600' }}
+        placeholder="••••••••"
+        placeholderTextColor={theme.muted}
+      />
+      <TouchableOpacity onPress={toggle}>
+        <Ionicons name={visible ? 'eye-off' : 'eye'} size={20} color={theme.muted} />
+      </TouchableOpacity>
     </View>
-  );
-};
+  </View>
+);
 
-const PassInput = ({ label, val, setVal, visible, toggle, isDark }: any) => {
-  const { colors } = useTheme();
-  return (
-    <View>
-      <Text
-        style={{
-          fontSize: 12,
-          fontWeight: '700',
-          color: colors.subtext,
-          marginBottom: 6,
-          textTransform: 'uppercase',
-        }}>
-        {label}
-      </Text>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          borderWidth: 1,
-          borderColor: colors.border,
-          borderRadius: 14,
-          backgroundColor: colors.background,
-          paddingHorizontal: 12,
-          height: 50,
-        }}>
-        <Ionicons name="lock-closed-outline" size={18} color={colors.muted} />
-        <TextInput
-          value={val}
-          onChangeText={setVal}
-          secureTextEntry={!visible}
-          style={{ flex: 1, marginLeft: 10, color: colors.text, fontWeight: '600' }}
-          placeholder="••••••••"
-          placeholderTextColor={colors.muted}
-        />
-        <TouchableOpacity onPress={toggle}>
-          <Ionicons name={visible ? 'eye-off' : 'eye'} size={20} color={colors.muted} />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-};
-
-// --- Local Styles ---
-
-const styles = StyleSheet.create({
-  screen: { flex: 1 },
-});
-
+// ─── Styles Locaux ──────────────────────────────────────────────
+const styles = StyleSheet.create({ screen: { flex: 1 } });
 const localStyles = StyleSheet.create({
   glassCard: {
     flexDirection: 'row',
@@ -670,11 +622,7 @@ const localStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: '900',
-  },
+  avatarText: { color: '#fff', fontSize: 20, fontWeight: '900' },
   verifiedBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -685,12 +633,7 @@ const localStyles = StyleSheet.create({
     marginTop: 4,
     alignSelf: 'flex-start',
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-  },
+  row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, paddingHorizontal: 8 },
   iconBox: {
     width: 40,
     height: 40,
@@ -698,16 +641,8 @@ const localStyles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  miniChip: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 12,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.6)',
-    justifyContent: 'flex-end',
-  },
+  miniChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12 },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.6)', justifyContent: 'flex-end' },
   modalContent: {
     borderTopLeftRadius: 32,
     borderTopRightRadius: 32,

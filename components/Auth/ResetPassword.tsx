@@ -7,6 +7,7 @@ import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
 
+// ─── Traductions ───────────────────────────────────────────────────
 const translations = {
   Français: {
     title: 'Mot de passe oublié',
@@ -20,6 +21,8 @@ const translations = {
   },
 };
 
+// ─── Écran de réinitialisation du mot de passe ─────────────────────
+// Informe l'utilisateur de contacter le support pour la récupération
 export default function ResetPassword() {
   const router = useRouter();
   const { colors } = useTheme();
@@ -35,6 +38,7 @@ export default function ResetPassword() {
         paddingVertical: 16,
       }}>
       <BackgroundOrbs />
+
       {/* Logo */}
       <View style={{ position: 'absolute', left: 0, right: 0, top: 48, alignItems: 'center' }}>
         <Image
@@ -44,7 +48,7 @@ export default function ResetPassword() {
         />
       </View>
 
-      {/* Content */}
+      {/* Contenu central */}
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View
           style={{
@@ -58,7 +62,6 @@ export default function ResetPassword() {
           }}>
           <Info size={48} color="#86be3f" />
         </View>
-
         <Text
           style={{
             marginBottom: 12,
@@ -69,7 +72,6 @@ export default function ResetPassword() {
           }}>
           {t.title}
         </Text>
-
         <Text
           style={{
             paddingHorizontal: 24,
@@ -83,7 +85,7 @@ export default function ResetPassword() {
         </Text>
       </View>
 
-      {/* Button */}
+      {/* Bouton retour */}
       <View style={{ position: 'absolute', bottom: 32, left: 24, right: 24 }}>
         <TouchableOpacity
           onPress={() => router.replace('/')}

@@ -1,13 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  Modal,
-  TouchableOpacity,
-  FlatList,
-  TouchableWithoutFeedback,
-  ActivityIndicator,
-} from 'react-native';
+import { View, Text, Modal, TouchableOpacity, FlatList, TouchableWithoutFeedback, ActivityIndicator, } from 'react-native';
 import { X, Bell, CheckCircle, XCircle, AlertTriangle, BellRing } from 'lucide-react-native';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useLanguage } from '../../contexts/LanguageContext';
@@ -15,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import axios from 'axios';
 import { BASE_URL } from '../../env';
 
+// ─── Types ─────────────────────────────────────────────────────────
 interface NotificationItem {
   id: number;
   title: string;
@@ -34,23 +27,23 @@ interface NotificationsModalProps {
   onUnreadCountChange?: (count: number) => void;
 }
 
+// ─── Traductions ───────────────────────────────────────────────────
 const translations = {
   Français: {
     title: 'Notifications',
     empty: 'Aucune notification pour le moment',
     loading: 'Chargement...',
-    today: "Aujourd'hui",
     yesterday: 'Hier',
   },
   English: {
     title: 'Notifications',
     empty: 'No notifications at the moment',
     loading: 'Loading...',
-    today: 'Today',
     yesterday: 'Yesterday',
   },
 };
 
+// ─── Icône selon le type de notification ───────────────────────────
 const getIconForType = (type: string | null) => {
   switch (type) {
     case 'Demande confirmée':
@@ -64,12 +57,14 @@ const getIconForType = (type: string | null) => {
       return { Icon: XCircle, color: '#E91E63', bg: '#E91E6315' };
     case 'Rappel de réservation':
       return { Icon: BellRing, color: '#00BCD4', bg: '#00BCD415' };
-    case 'Nouvelle demande':
     default:
       return { Icon: Bell, color: '#2196F3', bg: '#2196F315' };
   }
 };
 
+// ─── Composant principal ───────────────────────────────────────────
+// Modal qui affiche la liste des notifications de l'utilisateur
+// Les notifications non lues sont marquées comme lues à la fermeture
 export default function NotificationsModal({
   visible,
   onClose,
@@ -83,12 +78,12 @@ export default function NotificationsModal({
   const [loading, setLoading] = useState(false);
   const [hadUnread, setHadUnread] = useState(false);
 
+  // Charger les notifications à l'ouverture du modal
   useEffect(() => {
-    if (visible) {
-      fetchNotifications();
-    }
+    if (visible) fetchNotifications();
   }, [visible]);
 
+  // Récupération des notifications depuis l'API
   const fetchNotifications = async () => {
     setLoading(true);
     try {
@@ -100,15 +95,14 @@ export default function NotificationsModal({
       const unread = res.data.unread_count || 0;
       setHadUnread(unread > 0);
       onUnreadCountChange?.(unread);
-    } catch (err) {
-      console.error('Failed to fetch notifications:', err);
+    } catch (_) {
     } finally {
       setLoading(false);
     }
   };
 
+  // Fermeture du modal et marquage des notifications comme lues
   const handleClose = async () => {
-    // Mark all as read on close if there were unread notifications
     if (hadUnread) {
       try {
         const token = await AsyncStorage.getItem('userToken');
@@ -119,17 +113,14 @@ export default function NotificationsModal({
         );
         onUnreadCountChange?.(0);
         setHadUnread(false);
-      } catch (err) {
-        console.error('Failed to mark notifications as read:', err);
-      }
+      } catch (_) {}
     }
     onClose();
   };
 
+  // Formatage du temps relatif (ex: "Il y a 5 min")
   const formatTimeAgo = (date: string, time: string) => {
-    const notifDate = new Date(`${date}T${time}`);
-    const now = new Date();
-    const diffMs = now.getTime() - notifDate.getTime();
+    const diffMs = Date.now() - new Date(`${date}T${time}`).getTime();
     const diffMin = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMs / 3600000);
     const diffDays = Math.floor(diffMs / 86400000);
@@ -142,8 +133,9 @@ export default function NotificationsModal({
     return language === 'Français' ? `Il y a ${diffDays}j` : `${diffDays}d ago`;
   };
 
+  // ─── Rendu ─────────────────────────────────────────────────────
   return (
-    <Modal animationType="fade" transparent={true} visible={visible} onRequestClose={handleClose}>
+    <Modal animationType="fade" transparent visible={visible} onRequestClose={handleClose}>
       <TouchableWithoutFeedback onPress={handleClose}>
         <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.5)' }}>
           <View
@@ -154,7 +146,7 @@ export default function NotificationsModal({
               borderTopRightRadius: 24,
               backgroundColor: colors.background,
             }}>
-            {/* Header */}
+            {/* En-tête du modal */}
             <View
               style={{
                 flexDirection: 'row',
@@ -195,7 +187,7 @@ export default function NotificationsModal({
               </TouchableOpacity>
             </View>
 
-            {/* List */}
+            {/* Liste des notifications */}
             {loading ? (
               <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
                 <ActivityIndicator size="large" color={colors.accent} />
@@ -213,6 +205,7 @@ export default function NotificationsModal({
                     language === 'English' && item.title_en ? item.title_en : item.title;
                   const displayMessage =
                     language === 'English' && item.message_en ? item.message_en : item.message;
+
                   return (
                     <View
                       style={{
@@ -235,7 +228,6 @@ export default function NotificationsModal({
                           }}>
                           <Icon size={20} color={color} />
                         </View>
-
                         <View style={{ flex: 1 }}>
                           <View
                             style={{
@@ -256,7 +248,6 @@ export default function NotificationsModal({
                               {formatTimeAgo(item.date, item.time)}
                             </Text>
                           </View>
-
                           <Text
                             style={{
                               marginTop: 4,
@@ -273,11 +264,7 @@ export default function NotificationsModal({
                 }}
                 ListEmptyComponent={
                   <View
-                    style={{
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      paddingVertical: 60,
-                    }}>
+                    style={{ alignItems: 'center', justifyContent: 'center', paddingVertical: 60 }}>
                     <Bell size={48} color={colors.muted} />
                     <Text
                       style={{

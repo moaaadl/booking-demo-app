@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// ─── Types ─────────────────────────────────────────────────────────
 export type ThemeMode = 'light' | 'dark';
 
 export type ThemeColors = {
@@ -15,14 +16,7 @@ export type ThemeColors = {
   accentMuted: string;
 };
 
-type ThemeContextValue = {
-  theme: ThemeMode;
-  isDark: boolean;
-  colors: ThemeColors;
-  setTheme: (mode: ThemeMode) => void;
-  toggleTheme: () => void;
-};
-
+// ─── Palettes de couleurs ──────────────────────────────────────────
 const lightColors: ThemeColors = {
   background: '#f8fafc',
   surface: '#f9fafb',
@@ -47,32 +41,36 @@ const darkColors: ThemeColors = {
   accentMuted: '#c084fc',
 };
 
+// ─── Contexte de thème ─────────────────────────────────────────────
+// Gère le mode clair/sombre de l'application
+// La préférence est sauvegardée dans AsyncStorage pour persister
+type ThemeContextValue = {
+  theme: ThemeMode;
+  isDark: boolean;
+  colors: ThemeColors;
+  setTheme: (mode: ThemeMode) => void;
+  toggleTheme: () => void;
+};
+
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>('light');
 
+  // Chargement du thème sauvegardé au démarrage
   useEffect(() => {
-    const loadTheme = async () => {
-      const saved = await AsyncStorage.getItem('theme');
-      if (saved === 'dark' || saved === 'light') {
-        setThemeState(saved);
-      } else {
-        // No saved preference — persist the default
-        await AsyncStorage.setItem('theme', 'light');
-      }
-    };
-    loadTheme();
+    AsyncStorage.getItem('theme').then((saved) => {
+      if (saved === 'dark' || saved === 'light') setThemeState(saved);
+    });
   }, []);
 
+  // Changement de thème avec sauvegarde automatique
   const setTheme = (mode: ThemeMode) => {
     setThemeState(mode);
     AsyncStorage.setItem('theme', mode).catch(() => {});
   };
 
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  };
+  const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
 
   const value = useMemo(
     () => ({
@@ -88,10 +86,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
+// ─── Hook d'accès ──────────────────────────────────────────────────
 export function useTheme() {
   const ctx = useContext(ThemeContext);
-  if (!ctx) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
+  if (!ctx) throw new Error('useTheme doit être utilisé dans un ThemeProvider');
   return ctx;
 }
