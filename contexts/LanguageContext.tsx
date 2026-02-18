@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+// ─── Types ─────────────────────────────────────────────────────────
 export type AppLanguage = 'Français' | 'English';
 
 type LanguageContextValue = {
@@ -9,26 +10,26 @@ type LanguageContextValue = {
   initializing: boolean;
 };
 
+// ─── Contexte de langue ────────────────────────────────────────────
+// Gère la langue active de l'application (français par défaut)
+// La préférence est sauvegardée dans AsyncStorage pour persister
+// entre les sessions
 const LanguageContext = createContext<LanguageContextValue | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<AppLanguage>('Français');
   const [initializing, setInitializing] = useState(true);
 
+  // Chargement de la langue sauvegardée au démarrage
   useEffect(() => {
-    const load = async () => {
-      try {
-        const saved = await AsyncStorage.getItem('app_language');
-        if (saved === 'Français' || saved === 'English') {
-          setLanguageState(saved);
-        }
-      } finally {
-        setInitializing(false);
-      }
-    };
-    load();
+    AsyncStorage.getItem('app_language')
+      .then((saved) => {
+        if (saved === 'Français' || saved === 'English') setLanguageState(saved);
+      })
+      .finally(() => setInitializing(false));
   }, []);
 
+  // Changement de langue avec sauvegarde automatique
   const setLanguage = (lang: AppLanguage) => {
     setLanguageState(lang);
     AsyncStorage.setItem('app_language', lang).catch(() => {});
@@ -41,10 +42,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// ─── Hook d'accès ──────────────────────────────────────────────────
 export function useLanguage() {
   const ctx = useContext(LanguageContext);
-  if (!ctx) {
-    throw new Error('useLanguage must be used within a LanguageProvider');
-  }
+  if (!ctx) throw new Error('useLanguage doit être utilisé dans un LanguageProvider');
   return ctx;
 }

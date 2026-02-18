@@ -1,21 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  TouchableOpacity,
-  useColorScheme,
-  StatusBar,
-  Modal,
-  Animated,
-  PanResponder,
-  Dimensions,
-  StyleSheet,
-  TextInput,
-  Platform,
-  KeyboardAvoidingView,
-  Alert,
-} from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, StatusBar, Modal, Animated, PanResponder, Dimensions, StyleSheet, TextInput, Platform, KeyboardAvoidingView, } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Calendar as RNCalendar, LocaleConfig } from 'react-native-calendars';
@@ -29,6 +13,7 @@ import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useLanguage } from '../../contexts/LanguageContext';
 import { useTheme } from '../../contexts/ThemeContext';
 
+// ─── Configuration Locale ──────────────────────────────────────────
 LocaleConfig.locales['fr'] = {
   monthNames: [
     'Janvier',
@@ -62,8 +47,6 @@ LocaleConfig.locales['fr'] = {
   dayNamesShort: ['DIM', 'LUN', 'MAR', 'MER', 'JEU', 'VEN', 'SAM'],
   today: "Aujourd'hui",
 };
-LocaleConfig.defaultLocale = 'fr';
-
 LocaleConfig.locales['en'] = {
   monthNames: [
     'January',
@@ -97,7 +80,9 @@ LocaleConfig.locales['en'] = {
   dayNamesShort: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
   today: 'Today',
 };
+LocaleConfig.defaultLocale = 'fr';
 
+// ─── Traductions ───────────────────────────────────────────────────
 const translations = {
   Français: {
     bookSession: 'Réserver une séance',
@@ -128,6 +113,10 @@ const translations = {
     bookingSuccess: 'Votre demande de réservation a été envoyée avec succès.',
     bookingError: 'Une erreur est survenue lors de la réservation.',
     phonePlaceholder: '6 00 00 00 00',
+    pageSubtitle: 'Nouvelle',
+    pageTitle: 'Réservation',
+    userNotConnected: 'Erreur: Utilisateur non connecté ou informations client manquantes',
+    invalidSlot: 'Créneau invalide',
   },
   English: {
     bookSession: 'Book a session',
@@ -158,11 +147,16 @@ const translations = {
     bookingSuccess: 'Your booking request has been sent successfully.',
     bookingError: 'An error occurred during booking.',
     phonePlaceholder: '6 00 00 00 00',
+    pageSubtitle: 'New',
+    pageTitle: 'Booking',
+    userNotConnected: 'Error: User not connected or missing client information',
+    invalidSlot: 'Invalid time slot',
   },
 };
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+// ─── Composant Calendar ────────────────────────────────────────────
 export default function Calendar() {
   const { isDark, colors } = useTheme();
   const styles = getStyles(isDark);
@@ -178,6 +172,7 @@ export default function Calendar() {
   tomorrowDate.setDate(tomorrowDate.getDate() + 1);
   const tomorrow = tomorrowDate.toISOString().split('T')[0];
 
+  // États
   const [selectedDay, setSelectedDay] = useState('');
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [selectedService, setSelectedService] = useState<any | null>(null);
@@ -187,10 +182,22 @@ export default function Calendar() {
   const [modalVisible, setModalVisible] = useState(false);
   const [services, setServices] = useState<any[]>([]);
   const [userInfo, setUserInfo] = useState<any>(null);
+  const [bookings, setBookings] = useState<{ date: string; status: number }[]>([]);
 
+  // Créneaux
   const [availableSlots, setAvailableSlots] = useState<any[]>([]);
   const [morningSlots, setMorningSlots] = useState<any[]>([]);
   const [afternoonSlots, setAfternoonSlots] = useState<any[]>([]);
+
+  // Toast
+  const [toastVisible, setToastVisible] = useState(false);
+  const [toastMessage, setToastMessage] = useState('');
+  const [toastType, setToastType] = useState<'success' | 'error'>('success');
+  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
+    setToastMessage(message);
+    setToastType(type);
+    setToastVisible(true);
+  };
 
   const formatTime = (minutes: number) => {
     const hours = Math.floor(minutes / 60);
@@ -198,18 +205,52 @@ export default function Calendar() {
     return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
   };
 
-  const [bookings, setBookings] = useState<{ date: string; status: number }[]>([]);
+  // ─── Chargement Données ──────────────────────────────────────────
+  useEffect(() => {
+    const fetchInitData = async () => {
+      try {
+        const servicesResponse = await axios.get(`${BASE_URL}/api/services`);
+        if (servicesResponse.data) setServices(servicesResponse.data);
 
-  const [toastVisible, setToastVisible] = useState(false);
-  const [toastMessage, setToastMessage] = useState('');
-  const [toastType, setToastType] = useState<'success' | 'error'>('success');
+        const token = await AsyncStorage.getItem('userToken');
+        if (token) {
+          const userResponse = await axios.get(`${BASE_URL}/api/profile`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          const user = userResponse.data?.data;
+          if (user) {
+            setUserInfo(user);
+            setNom(user.last_name || '');
+            setPrenom(user.first_name || '');
+            setTelephone(user.telephone ? user.telephone.replace(/^0/, '') : '');
+          }
+        }
+      } catch (_) {}
+    };
+    fetchInitData();
+  }, []);
 
-  const showToast = (message: string, type: 'success' | 'error' = 'success') => {
-    setToastMessage(message);
-    setToastType(type);
-    setToastVisible(true);
-  };
+  const fetchMyBookings = useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      if (!token) return;
+      const response = await axios.get(`${BASE_URL}/api/my-bookings`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (response.data) setBookings(response.data);
+    } catch (_) {}
+  }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      fetchMyBookings();
+    }, [fetchMyBookings])
+  );
+  useEffect(() => {
+    if (!modalVisible) fetchMyBookings();
+  }, [modalVisible, fetchMyBookings]);
+
+  // ─── Gestion Calendrier ──────────────────────────────────────────
   const handleDayPress = async (day: any) => {
     const dateString = day.dateString;
     setSelectedDay(dateString);
@@ -218,13 +259,9 @@ export default function Calendar() {
     setAfternoonSlots([]);
 
     try {
-      console.log('Fetching availability for:', dateString);
       const response = await axios.post(`${BASE_URL}/api/recuperation-horaire-disponible`, {
         date: dateString,
       });
-
-      console.log('Availability Response:', response.data);
-
       if (response.data && response.data.liste_horaire) {
         setToastVisible(false);
         const slots = response.data.liste_horaire.map((slot: any) => ({
@@ -234,161 +271,59 @@ export default function Calendar() {
           endTime: slot.heure_fin,
           disabled: slot.disabled,
         }));
-
         setAvailableSlots(slots);
         setMorningSlots(slots.filter((s: any) => s.startTime < 720));
         setAfternoonSlots(slots.filter((s: any) => s.startTime >= 720));
         openModal();
       } else if (response.data.jour_non_programme) {
-        console.log('Day not programmed');
         showToast(t.unavailable, 'error');
         setSelectedDay('');
       }
-    } catch (error) {
-      console.log('Error fetching availability:', error);
+    } catch (_) {
       showToast(t.unavailable, 'error');
     }
   };
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const servicesResponse = await axios.get(`${BASE_URL}/api/services`);
-        if (servicesResponse.data) {
-          setServices(servicesResponse.data);
-        }
-        const token = await AsyncStorage.getItem('userToken');
-        console.log('Token retrieved:', token);
-
-        if (token) {
-          const userResponse = await axios.get(`${BASE_URL}/api/profile`, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
-
-          console.log('User Profile Response:', userResponse.data);
-
-          if (userResponse.data && userResponse.data.data) {
-            const user = userResponse.data.data;
-            setUserInfo(user);
-            setNom(user.last_name || '');
-            setPrenom(user.first_name || '');
-            setTelephone(user.telephone ? user.telephone.replace(/^0/, '') : '');
-          }
-        } else {
-          console.log('No token found');
-        }
-      } catch (error) {
-        console.error('Error fetching data:', error);
-        if (axios.isAxiosError(error)) {
-          console.error('Axios Error details:', error.response?.data);
-        }
-      }
-    };
-    fetchData();
-  }, []);
-
-  const fetchMyBookings = useCallback(async () => {
-    try {
-      const token = await AsyncStorage.getItem('userToken');
-      if (!token) return;
-
-      const response = await axios.get(`${BASE_URL}/api/my-bookings`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (response.data) {
-        setBookings(response.data);
-      }
-    } catch (error) {
-      console.error('Error fetching my bookings:', error);
-    }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchMyBookings();
-    }, [fetchMyBookings])
-  );
-
-  useEffect(() => {
-    if (!modalVisible) {
-      fetchMyBookings();
-    }
-  }, [modalVisible, fetchMyBookings]);
-
+  // ─── Modal Animation ─────────────────────────────────────────────
   const panY = useRef(new Animated.Value(SCREEN_HEIGHT)).current;
-
   const openModal = () => {
     setModalVisible(true);
     panY.setValue(SCREEN_HEIGHT);
-    Animated.timing(panY, {
-      toValue: 0,
-      duration: 500,
-      useNativeDriver: true,
-    }).start();
+    Animated.timing(panY, { toValue: 0, duration: 500, useNativeDriver: true }).start();
   };
-
   const closeModal = () => {
-    Animated.timing(panY, {
-      toValue: SCREEN_HEIGHT,
-      duration: 300,
-      useNativeDriver: true,
-    }).start(() => {
-      setModalVisible(false);
-      setSelectedDay('');
-      setSelectedTime(null);
-      setSelectedService(null);
-      setAvailableSlots([]);
-      setMorningSlots([]);
-      setAfternoonSlots([]);
-    });
+    Animated.timing(panY, { toValue: SCREEN_HEIGHT, duration: 300, useNativeDriver: true }).start(
+      () => {
+        setModalVisible(false);
+        setSelectedDay('');
+        setSelectedTime(null);
+        setSelectedService(null);
+        setAvailableSlots([]);
+        setMorningSlots([]);
+        setAfternoonSlots([]);
+      }
+    );
   };
-
-  const handlePanResponderMove = (_: any, gestureState: any) => {
-    if (gestureState.dy > 0) {
-      panY.setValue(gestureState.dy);
-    }
-  };
-
-  const handlePanResponderRelease = (_: any, gestureState: any) => {
-    if (gestureState.dy > 150) {
-      closeModal();
-    } else {
-      Animated.spring(panY, {
-        toValue: 0,
-        useNativeDriver: true,
-      }).start();
-    }
-  };
-
   const handlePanResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
-      onPanResponderMove: handlePanResponderMove,
-      onPanResponderRelease: handlePanResponderRelease,
+      onPanResponderMove: (_, gestureState) => {
+        if (gestureState.dy > 0) panY.setValue(gestureState.dy);
+      },
+      onPanResponderRelease: (_, gestureState) => {
+        if (gestureState.dy > 150) closeModal();
+        else Animated.spring(panY, { toValue: 0, useNativeDriver: true }).start();
+      },
     })
   ).current;
 
-  const getMockAvailableDates = () => {
-    const dates = [];
-    const date = new Date();
-    for (let i = 0; i < 15; i++) {
-      if (i === 2 || i === 8) continue;
-      const nextDate = new Date(date);
-      nextDate.setDate(date.getDate() + i);
-      dates.push(nextDate.toISOString().split('T')[0]);
-    }
-    return dates;
-  };
-  const availableDates = getMockAvailableDates();
-
+  // ─── Marqueurs Calendrier ────────────────────────────────────────
   const getMarkedDates = () => {
     const marks: any = {};
     const confirmedDot = { key: 'confirmed', color: '#57d53b' };
     const pendingDot = { key: 'pending', color: '#FFA500' };
-
     const bookingsByDate: Record<string, number[]> = {};
+
     bookings.forEach((b) => {
       const date = b.date.split('T')[0];
       if (!bookingsByDate[date]) bookingsByDate[date] = [];
@@ -397,17 +332,10 @@ export default function Calendar() {
 
     Object.keys(bookingsByDate).forEach((date) => {
       if (date < today) return;
-
       const statuses = bookingsByDate[date];
       const dots = [];
-
-      if (statuses.includes(2)) {
-        dots.push(confirmedDot);
-      }
-      if (statuses.includes(1)) {
-        dots.push(pendingDot);
-      }
-
+      if (statuses.includes(2)) dots.push(confirmedDot);
+      if (statuses.includes(1)) dots.push(pendingDot);
       marks[date] = { dots };
     });
 
@@ -422,51 +350,41 @@ export default function Calendar() {
     return marks;
   };
 
+  // ─── Auto Scroll Logique ─────────────────────────────────────────
   const morningScrollViewRef = useRef<ScrollView>(null);
   const afternoonScrollViewRef = useRef<ScrollView>(null);
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (modalVisible) {
       setTimeout(() => {
         const ITEM_WIDTH = 190;
-
         const scrollList = (slots: any[], ref: React.RefObject<ScrollView | null>) => {
           const firstEnabledIndex = slots.findIndex((s) => !s.disabled);
-          if (firstEnabledIndex === -1) {
-            ref.current?.scrollToEnd({ animated: true });
-          } else if (firstEnabledIndex > 0) {
+          if (firstEnabledIndex === -1) ref.current?.scrollToEnd({ animated: true });
+          else if (firstEnabledIndex > 0)
             ref.current?.scrollTo({ x: firstEnabledIndex * ITEM_WIDTH, animated: true });
-          } else {
-            ref.current?.scrollTo({ x: 0, animated: true });
-          }
+          else ref.current?.scrollTo({ x: 0, animated: true });
         };
-
         scrollList(morningSlots, morningScrollViewRef);
         scrollList(afternoonSlots, afternoonScrollViewRef);
       }, 100);
     }
   }, [modalVisible]);
+
+  // ─── Confirmation Réservation ────────────────────────────────────
   const handleConfirmBooking = async () => {
     if (!selectedDay || !selectedTime || !selectedService || !nom || !prenom || !telephone) {
       showToast(t.fillAllFields, 'error');
       return;
     }
-
     if (!userInfo || !userInfo.client) {
-      showToast('Erreur: Utilisateur non connecté ou informations client manquantes', 'error');
-      return;
-    }
-
-    if (!userInfo || !userInfo.client) {
-      showToast('Erreur: Utilisateur non connecté ou informations client manquantes', 'error');
+      showToast(t.userNotConnected, 'error');
       return;
     }
 
     try {
       const selectedSlot = availableSlots.find((s) => s.time === selectedTime);
-
       if (!selectedSlot) {
-        showToast('Créneau invalide', 'error');
+        showToast(t.invalidSlot, 'error');
         return;
       }
 
@@ -482,12 +400,12 @@ export default function Calendar() {
       };
 
       const token = await AsyncStorage.getItem('userToken');
-      // Token should exist as we checked userInfo/auth before
       const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-
-      const endpoint = '/api/demander-reservation-user';
-
-      const response = await axios.post(`${BASE_URL}${endpoint}`, payload, config);
+      const response = await axios.post(
+        `${BASE_URL}/api/demander-reservation-user`,
+        payload,
+        config
+      );
 
       if (response.status === 201) {
         showToast(t.bookingSuccess, 'success');
@@ -499,6 +417,7 @@ export default function Calendar() {
     }
   };
 
+  // ─── Rendu ───────────────────────────────────────────────────────
   return (
     <View style={[styles.container, { backgroundColor: colors.background, paddingTop: 56 }]}>
       <BackgroundOrbs />
@@ -508,7 +427,6 @@ export default function Calendar() {
         type={toastType}
         onHide={() => setToastVisible(false)}
       />
-
       <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
 
       <View
@@ -529,9 +447,9 @@ export default function Calendar() {
               textTransform: 'uppercase',
               color: colors.muted,
             }}>
-            Nouvelle
+            {t.pageSubtitle}
           </Text>
-          <Text style={{ fontSize: 36, fontWeight: '900', color: colors.text }}>Réservation</Text>
+          <Text style={{ fontSize: 36, fontWeight: '900', color: colors.text }}>{t.pageTitle}</Text>
         </View>
       </View>
 
@@ -574,26 +492,16 @@ export default function Calendar() {
               textDayHeaderFontSize: 12,
             }}
           />
-
           <View style={[styles.legendContainer, { borderTopColor: colors.border }]}>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: '#57d53b' }]} />
-              <Text style={[styles.legendText, { color: colors.subtext }]}>{t.confirmed}</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: '#FFA500' }]} />
-              <Text style={[styles.legendText, { color: colors.subtext }]}>{t.pending}</Text>
-            </View>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: colors.border }]} />
-              <Text style={[styles.legendText, { color: colors.subtext }]}>{t.unavailable}</Text>
-            </View>
+            <LegendItem color="#57d53b" text={t.confirmed} colors={colors} />
+            <LegendItem color="#FFA500" text={t.pending} colors={colors} />
+            <LegendItem color={colors.border} text={t.unavailable} colors={colors} />
           </View>
         </View>
-
         <Text style={[styles.helperText, { color: colors.muted }]}>{t.instruction}</Text>
       </ScrollView>
 
+      {/* ─── Modal Créneaux ────────────────────────────────────────── */}
       <Modal
         animationType="none"
         transparent={true}
@@ -641,84 +549,34 @@ export default function Calendar() {
                       : `${t.on} ${selectedDay}`}
                 </Text>
 
-                <View
-                  style={[
-                    styles.sectionCard,
-                    {
-                      marginBottom: 16,
-                      backgroundColor: colors.surface,
-                      borderColor: colors.border,
-                    },
-                  ]}>
-                  <View style={styles.timeGroupTitleContainer}>
-                    <MaterialIcons name="wb-sunny" size={20} color={colors.muted} />
-                    <Text style={[styles.timeGroupTitle, { color: colors.subtext }]}>
-                      {t.morning}
-                    </Text>
-                  </View>
-                  <ScrollView
-                    ref={morningScrollViewRef}
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.timeChipsContainer}>
-                    {morningSlots.map((slot) => (
-                      <TimeChip
-                        key={slot.time}
-                        time={slot.time}
-                        disabled={slot.disabled}
-                        selected={selectedTime === slot.time}
-                        onPress={() => !slot.disabled && setSelectedTime(slot.time)}
-                        styles={styles}
-                        isDark={isDark}
-                      />
-                    ))}
-                  </ScrollView>
-                  <Text style={[styles.scrollHelperText, { color: colors.muted }]}>
-                    {t.swipeHours}
-                  </Text>
-                </View>
-
+                <SectionGroup
+                  title={t.morning}
+                  icon="wb-sunny"
+                  slots={morningSlots}
+                  selectedTime={selectedTime}
+                  setSelectedTime={setSelectedTime}
+                  styles={styles}
+                  isDark={isDark}
+                  colors={colors}
+                  helperText={t.swipeHours}
+                  ref={morningScrollViewRef}
+                />
+                <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
+                <SectionGroup
+                  title={t.afternoon}
+                  icon="cloud-queue"
+                  slots={afternoonSlots}
+                  selectedTime={selectedTime}
+                  setSelectedTime={setSelectedTime}
+                  styles={styles}
+                  isDark={isDark}
+                  colors={colors}
+                  helperText={t.swipeHours}
+                  ref={afternoonScrollViewRef}
+                />
                 <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
 
-                <View
-                  style={[
-                    styles.sectionCard,
-                    {
-                      marginBottom: 16,
-                      backgroundColor: colors.surface,
-                      borderColor: colors.border,
-                    },
-                  ]}>
-                  <View style={styles.timeGroupTitleContainer}>
-                    <MaterialIcons name="cloud-queue" size={20} color={colors.muted} />
-                    <Text style={[styles.timeGroupTitle, { color: colors.subtext }]}>
-                      {t.afternoon}
-                    </Text>
-                  </View>
-                  <ScrollView
-                    ref={afternoonScrollViewRef}
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.timeChipsContainer}>
-                    {afternoonSlots.map((slot) => (
-                      <TimeChip
-                        key={slot.time}
-                        time={slot.time}
-                        disabled={slot.disabled}
-                        selected={selectedTime === slot.time}
-                        onPress={() => !slot.disabled && setSelectedTime(slot.time)}
-                        styles={styles}
-                        isDark={isDark}
-                      />
-                    ))}
-                  </ScrollView>
-                  <Text style={[styles.scrollHelperText, { color: colors.muted }]}>
-                    {t.swipeHours}
-                  </Text>
-                </View>
-
-                <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
-
+                {/* Services */}
                 <View
                   style={[
                     styles.sectionCard,
@@ -756,6 +614,7 @@ export default function Calendar() {
 
                 <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
 
+                {/* Coordonnées */}
                 <View
                   style={[
                     styles.sectionCard,
@@ -771,53 +630,25 @@ export default function Calendar() {
                       {t.contactDetails}
                     </Text>
                   </View>
-
                   <View style={{ flexDirection: 'row', gap: 12 }}>
-                    <View style={[styles.inputContainer, { flex: 1 }]}>
-                      <Text style={[styles.inputLabel, { color: colors.subtext }]}>
-                        {t.lastName}
-                      </Text>
-                      <TextInput
-                        style={[
-                          styles.textInput,
-                          {
-                            backgroundColor: colors.background,
-                            borderColor: colors.border,
-                            color: colors.text,
-                          },
-                          nom.trim() && styles.inputSuccess,
-                        ]}
-                        placeholder={t.lastNamePlaceholder}
-                        placeholderTextColor={colors.muted}
-                        value={nom}
-                        onChangeText={setNom}
-                      />
-                    </View>
-
-                    <View style={[styles.inputContainer, { flex: 1 }]}>
-                      <Text style={[styles.inputLabel, { color: colors.subtext }]}>
-                        {t.firstName}
-                      </Text>
-                      <TextInput
-                        style={[
-                          styles.textInput,
-                          {
-                            backgroundColor: colors.background,
-                            borderColor: colors.border,
-                            color: colors.text,
-                          },
-                          prenom.trim() && styles.inputSuccess,
-                        ]}
-                        placeholder={t.firstNamePlaceholder}
-                        placeholderTextColor={colors.muted}
-                        value={prenom}
-                        onChangeText={setPrenom}
-                      />
-                    </View>
+                    <InputGroup
+                      label={t.lastName}
+                      placeholder={t.lastNamePlaceholder}
+                      value={nom}
+                      onChange={setNom}
+                      styles={styles}
+                      colors={colors}
+                    />
+                    <InputGroup
+                      label={t.firstName}
+                      placeholder={t.firstNamePlaceholder}
+                      value={prenom}
+                      onChange={setPrenom}
+                      styles={styles}
+                      colors={colors}
+                    />
                   </View>
-
                   <View style={[styles.sectionDivider, { backgroundColor: colors.border }]} />
-
                   <View style={styles.inputContainer}>
                     <Text style={[styles.inputLabel, { color: colors.subtext }]}>{t.phone}</Text>
                     <View
@@ -851,12 +682,8 @@ export default function Calendar() {
                 </View>
               </ScrollView>
 
-              <View
-                style={{
-                  paddingTop: 16,
-                  borderTopWidth: 1,
-                  borderTopColor: colors.border,
-                }}>
+              {/* Barre du bas */}
+              <View style={{ paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border }}>
                 <View style={styles.bottomBarInfo}>
                   <View>
                     <Text style={[styles.infoLabel, { color: colors.muted }]}>{t.dateTime}</Text>
@@ -886,39 +713,74 @@ export default function Calendar() {
   );
 }
 
-const localStyles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  bottomSheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    height: '87%',
-    paddingBottom: 40,
-    borderBottomLeftRadius: 0,
-    borderBottomRightRadius: 0,
-  },
-});
+// ─── Composants d'aide et Styles Locaux ────────────────────────────
+const LegendItem = ({ color, text, colors }: any) => (
+  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: color }} />
+    <Text style={{ fontSize: 12, fontWeight: '500', color: colors.subtext }}>{text}</Text>
+  </View>
+);
 
-interface TimeChipProps {
-  time: string;
-  selected?: boolean;
-  disabled?: boolean;
-  onPress?: () => void;
-  styles: any;
-  isDark: boolean;
-}
+const SectionGroup = React.forwardRef(
+  (
+    { title, icon, slots, selectedTime, setSelectedTime, styles, isDark, colors, helperText }: any,
+    ref: any
+  ) => (
+    <View
+      style={[
+        styles.sectionCard,
+        { marginBottom: 16, backgroundColor: colors.surface, borderColor: colors.border },
+      ]}>
+      <View style={styles.timeGroupTitleContainer}>
+        <MaterialIcons name={icon} size={20} color={colors.muted} />
+        <Text style={[styles.timeGroupTitle, { color: colors.subtext }]}>{title}</Text>
+      </View>
+      <ScrollView
+        ref={ref}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.timeChipsContainer}>
+        {slots.map((slot: any) => (
+          <TimeChip
+            key={slot.time}
+            time={slot.time}
+            disabled={slot.disabled}
+            selected={selectedTime === slot.time}
+            onPress={() => !slot.disabled && setSelectedTime(slot.time)}
+            styles={styles}
+            isDark={isDark}
+          />
+        ))}
+      </ScrollView>
+      <Text style={[styles.scrollHelperText, { color: colors.muted }]}>{helperText}</Text>
+    </View>
+  )
+);
 
-const TimeChip = ({ time, selected, disabled, onPress, styles, isDark }: TimeChipProps) => {
-  if (disabled) {
+const InputGroup = ({ label, placeholder, value, onChange, styles, colors }: any) => (
+  <View style={[styles.inputContainer, { flex: 1 }]}>
+    <Text style={[styles.inputLabel, { color: colors.subtext }]}>{label}</Text>
+    <TextInput
+      style={[
+        styles.textInput,
+        { backgroundColor: colors.background, borderColor: colors.border, color: colors.text },
+        value.trim() && styles.inputSuccess,
+      ]}
+      placeholder={placeholder}
+      placeholderTextColor={colors.muted}
+      value={value}
+      onChangeText={onChange}
+    />
+  </View>
+);
+
+const TimeChip = ({ time, selected, disabled, onPress, styles, isDark }: any) => {
+  if (disabled)
     return (
       <View style={[styles.timeChip, styles.timeChipDisabled]}>
         <Text style={[styles.timeChipText, styles.timeChipTextDisabled]}>{time}</Text>
       </View>
     );
-  }
   return (
     <TouchableOpacity
       style={[styles.timeChip, selected && styles.timeChipSelected]}
@@ -928,41 +790,43 @@ const TimeChip = ({ time, selected, disabled, onPress, styles, isDark }: TimeChi
   );
 };
 
-interface ServiceChipProps {
-  service: any;
-  selected?: boolean;
-  onPress?: () => void;
-  styles: any;
-  isDark: boolean;
-}
+const ServiceChip = ({ service, selected, onPress, styles, isDark }: any) => (
+  <TouchableOpacity
+    style={[
+      styles.timeChip,
+      selected && styles.timeChipSelected,
+      { height: 'auto', paddingVertical: 8 },
+    ]}
+    onPress={onPress}>
+    <View>
+      <Text
+        style={[
+          styles.timeChipText,
+          selected && styles.timeChipTextSelected,
+          { fontWeight: 'bold' },
+        ]}>
+        {service.libelle_service}
+      </Text>
+      <Text
+        style={[
+          styles.timeChipText,
+          selected && styles.timeChipTextSelected,
+          { fontSize: 11, opacity: 0.8 },
+        ]}>
+        {service.prix_service} MAD
+      </Text>
+    </View>
+  </TouchableOpacity>
+);
 
-const ServiceChip = ({ service, selected, onPress, styles, isDark }: ServiceChipProps) => {
-  return (
-    <TouchableOpacity
-      style={[
-        styles.timeChip,
-        selected && styles.timeChipSelected,
-        { height: 'auto', paddingVertical: 8 },
-      ]}
-      onPress={onPress}>
-      <View>
-        <Text
-          style={[
-            styles.timeChipText,
-            selected && styles.timeChipTextSelected,
-            { fontWeight: 'bold' },
-          ]}>
-          {service.libelle_service}
-        </Text>
-        <Text
-          style={[
-            styles.timeChipText,
-            selected && styles.timeChipTextSelected,
-            { fontSize: 11, opacity: 0.8 },
-          ]}>
-          {service.prix_service} MAD
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
-};
+const localStyles = StyleSheet.create({
+  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
+  bottomSheet: {
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    height: '87%',
+    paddingBottom: 40,
+    borderBottomLeftRadius: 0,
+    borderBottomRightRadius: 0,
+  },
+});

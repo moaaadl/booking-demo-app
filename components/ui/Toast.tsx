@@ -1,10 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, Text, View, Animated, Dimensions, Platform, StatusBar } from 'react-native';
-import { MaterialIcons } from '@expo/vector-icons';
 import { CheckCircle, AlertCircle } from 'lucide-react-native';
 
 const { width } = Dimensions.get('window');
 
+// ─── Types ─────────────────────────────────────────────────────────
 interface ToastProps {
   visible: boolean;
   message: string;
@@ -13,6 +13,9 @@ interface ToastProps {
   duration?: number;
 }
 
+// ─── Composant Toast ───────────────────────────────────────────────
+// Affiche un message temporaire en haut de l'écran avec une animation
+// de glissement. Utilisé pour les confirmations et les erreurs.
 export const Toast = ({
   visible,
   message,
@@ -32,14 +35,8 @@ export const Toast = ({
           tension: 50,
         }),
         Animated.delay(duration),
-        Animated.timing(translateY, {
-          toValue: -100,
-          duration: 300,
-          useNativeDriver: true,
-        }),
-      ]).start(() => {
-        onHide();
-      });
+        Animated.timing(translateY, { toValue: -100, duration: 300, useNativeDriver: true }),
+      ]).start(onHide);
     }
   }, [visible, message]);
 
@@ -59,6 +56,7 @@ export const Toast = ({
   );
 };
 
+// ─── Styles ────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
@@ -76,24 +74,12 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     maxWidth: width * 0.9,
     shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
     elevation: 8,
   },
-  success: {
-    backgroundColor: '#10B981',
-  },
-  error: {
-    backgroundColor: '#EF4444',
-  },
-  text: {
-    color: '#fff',
-    marginLeft: 10,
-    fontSize: 14,
-    fontWeight: '600',
-  },
+  success: { backgroundColor: '#10B981' },
+  error: { backgroundColor: '#EF4444' },
+  text: { color: '#fff', marginLeft: 10, fontSize: 14, fontWeight: '600' },
 });

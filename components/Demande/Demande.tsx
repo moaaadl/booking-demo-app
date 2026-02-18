@@ -1,15 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import {
-  View,
-  Text,
-  ScrollView,
-  Pressable,
-  ActivityIndicator,
-  RefreshControl,
-  Alert,
-  Dimensions,
-  DeviceEventEmitter,
-} from 'react-native';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, RefreshControl, Alert, Dimensions, DeviceEventEmitter,} from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import axios from 'axios';
@@ -21,6 +11,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
+// ─── Styles statiques ──────────────────────────────────────────────
 const shadowStyle = {
   elevation: 2,
   shadowColor: '#000',
@@ -29,6 +20,7 @@ const shadowStyle = {
   shadowRadius: 2,
 };
 
+// ─── Types ─────────────────────────────────────────────────────────
 interface RequestItem {
   id_demande_reservation: number;
   id_status_demande: number;
@@ -43,6 +35,7 @@ interface RequestItem {
   horaire_fin_demande_reservation: string;
 }
 
+// ─── Traductions ───────────────────────────────────────────────────
 const translations = {
   Français: {
     my: 'Mes',
@@ -82,6 +75,7 @@ const translations = {
   },
 };
 
+// ─── Composant Demande ─────────────────────────────────────────────
 const Demande = () => {
   const { isDark, colors } = useTheme();
   const { language } = useLanguage();
@@ -91,85 +85,20 @@ const Demande = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Ref to allow the buttons to scroll the view
   const horizontalScrollRef = useRef<ScrollView>(null);
 
+  // ─── Helpers ─────────────────────────────────────────────────────
   const formatDate = (dateString: string) => {
     if (!dateString) return '';
     try {
-      const date = new Date(dateString);
-      return date.toLocaleDateString(language === 'Français' ? 'fr-FR' : 'en-US', {
+      return new Date(dateString).toLocaleDateString(language === 'Français' ? 'fr-FR' : 'en-US', {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
       });
-    } catch (e) {
+    } catch (_) {
       return dateString;
     }
-  };
-
-  const fetchData = useCallback(async () => {
-    try {
-      const token = await AsyncStorage.getItem('userToken');
-      const response = await axios.get(`${BASE_URL}/api/demands`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      setRequests(response.data);
-    } catch (error) {
-      if (t) Alert.alert(t.error, t.fetchError);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [t]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  useFocusEffect(
-    useCallback(() => {
-      fetchData();
-    }, [fetchData])
-  );
-
-  useEffect(() => {
-    const interval = setInterval(fetchData, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    const sub = DeviceEventEmitter.addListener('demands:changed', fetchData);
-    return () => sub.remove();
-  }, []);
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchData();
-  };
-
-  const handleAnnulerPress = async (id: number) => {
-    Alert.alert(t.confirmCancel, t.cancelQuestion, [
-      { text: t.no, style: 'cancel' },
-      {
-        text: t.yesCancel,
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await axios.put(`${BASE_URL}/api/demands/${id}`, { id_status_demande: 4 });
-            setRequests((prev) =>
-              prev.map((item) =>
-                item.id_demande_reservation === id ? { ...item, id_status_demande: 4 } : item
-              )
-            );
-            DeviceEventEmitter.emit('demands:changed');
-          } catch (error) {
-            Alert.alert(t.error, t.cancelFailed);
-          }
-        },
-      },
-    ]);
   };
 
   const getStatusInfo = (statusId: number) => {
@@ -201,28 +130,94 @@ const Demande = () => {
     }
   };
 
+  // ─── Chargement des données ──────────────────────────────────────
+  const fetchData = useCallback(async () => {
+    try {
+      const token = await AsyncStorage.getItem('userToken');
+      const response = await axios.get(`${BASE_URL}/api/demands`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setRequests(response.data);
+    } catch (_) {
+      if (t) Alert.alert(t.error, t.fetchError);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [t]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+  useFocusEffect(
+    useCallback(() => {
+      fetchData();
+    }, [fetchData])
+  );
+
+  useEffect(() => {
+    const sub = DeviceEventEmitter.addListener('demands:changed', fetchData);
+    const interval = setInterval(fetchData, 30000);
+    return () => {
+      clearInterval(interval);
+      sub.remove();
+    };
+  }, []);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchData();
+  };
+
+  // ─── Actions ─────────────────────────────────────────────────────
+  const handleAnnulerPress = async (id: number) => {
+    Alert.alert(t.confirmCancel, t.cancelQuestion, [
+      { text: t.no, style: 'cancel' },
+      {
+        text: t.yesCancel,
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            const token = await AsyncStorage.getItem('userToken');
+            await axios.put(
+              `${BASE_URL}/api/demands/${id}`,
+              { id_status_demande: 4 },
+              { headers: { Authorization: `Bearer ${token}` } }
+            );
+            setRequests((prev) =>
+              prev.map((item) =>
+                item.id_demande_reservation === id ? { ...item, id_status_demande: 4 } : item
+              )
+            );
+            DeviceEventEmitter.emit('demands:changed');
+          } catch (_) {
+            Alert.alert(t.error, t.cancelFailed);
+          }
+        },
+      },
+    ]);
+  };
+
   const scrollToTab = (tab: 'demands' | 'reservations') => {
     const index = tab === 'demands' ? 0 : 1;
     horizontalScrollRef.current?.scrollTo({ x: index * SCREEN_WIDTH, animated: true });
     setActiveTab(tab);
   };
 
+  // ─── Rendu du contenu ────────────────────────────────────────────
   const renderContent = (type: 'demands' | 'reservations') => {
     const data = requests
-      .filter((item) => {
-        if (type === 'demands') return [1, 3, 4].includes(item.id_status_demande);
-        return item.id_status_demande === 2;
-      })
+      .filter((item) =>
+        type === 'demands'
+          ? [1, 3, 4].includes(item.id_status_demande)
+          : item.id_status_demande === 2
+      )
       .sort((a, b) => {
-        const isACanceled = a.id_status_demande === 4;
-        const isBCanceled = b.id_status_demande === 4;
-
-        if (isACanceled && !isBCanceled) return 1;
-        if (!isACanceled && isBCanceled) return -1;
-        const dateTimeA = `${a.date_demande_reservation} ${a.horaire_debut_demande_reservation}`;
-        const dateTimeB = `${b.date_demande_reservation} ${b.horaire_debut_demande_reservation}`;
-
-        return dateTimeB.localeCompare(dateTimeA);
+        if (a.id_status_demande === 4 && b.id_status_demande !== 4) return 1;
+        if (a.id_status_demande !== 4 && b.id_status_demande === 4) return -1;
+        return `${b.date_demande_reservation} ${b.horaire_debut_demande_reservation}`.localeCompare(
+          `${a.date_demande_reservation} ${a.horaire_debut_demande_reservation}`
+        );
       });
 
     if (data.length === 0) {
@@ -271,6 +266,7 @@ const Demande = () => {
                     opacity: isCanceled ? 0.6 : 1,
                   },
                 ]}>
+                {/* En-tête Carte */}
                 <View
                   style={{
                     flexDirection: 'row',
@@ -290,6 +286,8 @@ const Demande = () => {
                     {parseFloat(item.prix_service?.toString() || '0').toFixed(0)} DH
                   </Text>
                 </View>
+
+                {/* Client info */}
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
                   <Ionicons name="person-circle-outline" size={12} color={colors.subtext} />
                   <Text
@@ -302,6 +300,8 @@ const Demande = () => {
                     {item.prenom_client_demande_reservation} {item.nom_client_demande_reservation}
                   </Text>
                 </View>
+
+                {/* Date et Heure */}
                 <View
                   style={{
                     flexDirection: 'row',
@@ -347,6 +347,8 @@ const Demande = () => {
                     </Text>
                   </View>
                 </View>
+
+                {/* Statut et Actions */}
                 <View
                   style={{
                     flexDirection: 'row',
@@ -369,7 +371,7 @@ const Demande = () => {
                       {status.label}
                     </Text>
                   </View>
-                  {!isCanceled && status.label !== t.refused && (
+                  {!isCanceled && status.label !== t.refused && status.label !== t.confirmed && (
                     <Pressable
                       onPress={() => handleAnnulerPress(item.id_demande_reservation)}
                       style={{
@@ -394,27 +396,26 @@ const Demande = () => {
     );
   };
 
+  // ─── Rendu Principal ───────────────────────────────────────────────
   return (
     <View style={{ flex: 1, paddingTop: 56, backgroundColor: colors.background }}>
       <View style={{ paddingHorizontal: 24, paddingVertical: 16 }}>
-        <View>
-          <Text
-            style={{
-              fontSize: 11,
-              fontWeight: '700',
-              letterSpacing: 1.5,
-              textTransform: 'uppercase',
-              color: colors.muted,
-            }}>
-            {t.my}
-          </Text>
-          <Text style={{ fontSize: 36, fontWeight: '900', color: colors.text }}>
-            {activeTab === 'demands' ? t.demands : t.reservations}
-          </Text>
-        </View>
+        <Text
+          style={{
+            fontSize: 11,
+            fontWeight: '700',
+            letterSpacing: 1.5,
+            textTransform: 'uppercase',
+            color: colors.muted,
+          }}>
+          {t.my}
+        </Text>
+        <Text style={{ fontSize: 36, fontWeight: '900', color: colors.text }}>
+          {activeTab === 'demands' ? t.demands : t.reservations}
+        </Text>
       </View>
 
-      {/* Tab Switcher Header */}
+      {/* Selecteur d'onglets */}
       <View style={{ marginBottom: 16, paddingHorizontal: 16 }}>
         <View
           style={{
@@ -423,45 +424,31 @@ const Demande = () => {
             padding: 4,
             backgroundColor: colors.card,
           }}>
-          <Pressable
-            onPress={() => scrollToTab('demands')}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              borderRadius: 999,
-              paddingVertical: 12,
-              backgroundColor: activeTab === 'demands' ? colors.accent : 'transparent',
-            }}>
-            <Text
+          {['demands', 'reservations'].map((tab) => (
+            <Pressable
+              key={tab}
+              onPress={() => scrollToTab(tab as any)}
               style={{
-                fontSize: 13,
-                fontWeight: '600',
-                color: activeTab === 'demands' ? '#fff' : colors.muted,
+                flex: 1,
+                alignItems: 'center',
+                borderRadius: 999,
+                paddingVertical: 12,
+                backgroundColor: activeTab === tab ? colors.accent : 'transparent',
               }}>
-              {t.demands}
-            </Text>
-          </Pressable>
-          <Pressable
-            onPress={() => scrollToTab('reservations')}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              borderRadius: 999,
-              paddingVertical: 12,
-              backgroundColor: activeTab === 'reservations' ? colors.accent : 'transparent',
-            }}>
-            <Text
-              style={{
-                fontSize: 13,
-                fontWeight: '600',
-                color: activeTab === 'reservations' ? '#fff' : colors.muted,
-              }}>
-              {t.reservations}
-            </Text>
-          </Pressable>
+              <Text
+                style={{
+                  fontSize: 13,
+                  fontWeight: '600',
+                  color: activeTab === tab ? '#fff' : colors.muted,
+                }}>
+                {tab === 'demands' ? t.demands : t.reservations}
+              </Text>
+            </Pressable>
+          ))}
         </View>
       </View>
 
+      {/* Contenu avec loader */}
       {loading ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <ActivityIndicator size="large" color={colors.accent} />

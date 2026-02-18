@@ -1,16 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  ActivityIndicator,
-  Alert,
-  Image,
-} from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, ActivityIndicator, Image, } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, Lock } from 'lucide-react-native';
 import axios from 'axios';
@@ -18,30 +7,64 @@ import { BASE_URL } from '../../env';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
+import { getExpoPushToken, sendPushTokenToServer } from '../../utils/pushTokenHelper';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
+// ─── Traductions ───────────────────────────────────────────────────
+const translations = {
+  Français: {
+    welcome: 'Bienvenue !',
+    subtitle: 'Connectez-vous pour accéder à votre espace',
+    phone: 'Téléphone',
+    password: 'Mot de passe',
+    rememberMe: 'Se souvenir de moi',
+    forgotPassword: 'Mot de passe oublié ?',
+    login: 'Se connecter',
+    noAccount: 'Pas encore de compte ? ',
+    register: "S'inscrire",
+    serverError: 'Serveur injoignable. Vérifiez votre connexion.',
+    unknownError: 'Erreur inconnue',
+  },
+  English: {
+    welcome: 'Welcome!',
+    subtitle: 'Sign in to access your space',
+    phone: 'Phone',
+    password: 'Password',
+    rememberMe: 'Remember me',
+    forgotPassword: 'Forgot password?',
+    login: 'Sign in',
+    noAccount: "Don't have an account? ",
+    register: 'Sign up',
+    serverError: 'Server unreachable. Check your connection.',
+    unknownError: 'Unknown error',
+  },
+};
+
+// ─── Écran de connexion ────────────────────────────────────────────
 export default function Login() {
   const { isDark, colors } = useTheme();
+  const { language } = useLanguage();
+  const t = translations[language];
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
 
+  // ─── État du formulaire ────────────────────────────────────────
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-
   const [isPhoneFocused, setIsPhoneFocused] = useState(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  // Réinitialiser l'erreur quand l'utilisateur modifie les champs
   React.useEffect(() => {
-    if (error) {
-      setError(null);
-    }
+    if (error) setError(null);
   }, [phone, password]);
 
+  // ─── Soumission du formulaire ──────────────────────────────────
   const handleLogin = async () => {
     setIsLoading(true);
     setError(null);
@@ -49,47 +72,47 @@ export default function Login() {
     try {
       const response = await axios.post(
         `${BASE_URL}/api/login`,
-        {
-          telephone: `0${phone}`,
-          password: password,
-        },
-        {
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-        }
+        { telephone: `0${phone}`, password },
+        { headers: { Accept: 'application/json', 'Content-Type': 'application/json' } }
       );
 
       if (response.data.message) {
+        // Sauvegarder le token et les infos utilisateur
         await AsyncStorage.setItem('userToken', response.data.token);
-        if (response.data.user && response.data.user.first_name) {
+        if (response.data.user?.id) {
+          await AsyncStorage.setItem('userId', String(response.data.user.id));
+        }
+        if (response.data.user?.first_name) {
           await AsyncStorage.setItem('userName', response.data.user.first_name);
         }
-        router.replace('/(tabs)/home');
-      } else if (response.data.message) {
+
+        // Enregistrer le token push après connexion
+        try {
+          const token = await getExpoPushToken();
+          if (token && response.data.user?.id) {
+            await sendPushTokenToServer(token, String(response.data.user.id));
+          }
+        } catch (_) {}
+
         router.replace('/(tabs)/home');
       }
     } catch (err: any) {
-      if (err.response && err.response.data) {
+      if (err.response?.data) {
         const serverErrors = err.response.data.errors as Record<string, string[]> | undefined;
-        const message = serverErrors
-          ? Object.values(serverErrors)[0][0]
-          : err.response.data.message || 'Erreur inconnue';
-
-        setError(message);
+        setError(
+          serverErrors
+            ? Object.values(serverErrors)[0][0]
+            : err.response.data.message || t.unknownError
+        );
       } else {
-        setError('Serveur injoignable. Vérifiez votre connexion.');
+        setError(t.serverError);
       }
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleForgotPassword = () => {
-    router.push('/reset');
-  };
-
+  // ─── Rendu ─────────────────────────────────────────────────────
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <BackgroundOrbs />
@@ -116,9 +139,9 @@ export default function Login() {
             />
           </View>
 
-          {/* Header */}
+          {/* Titre et sous-titre */}
           <View style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>Bienvenue !</Text>
+            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>{t.welcome}</Text>
             <Text
               style={{
                 marginTop: 4,
@@ -127,13 +150,13 @@ export default function Login() {
                 fontWeight: '500',
                 color: '#86be3f',
               }}>
-              Connectez-vous pour accéder à votre espace
+              {t.subtitle}
             </Text>
           </View>
 
-          {/* Form */}
+          {/* Formulaire de connexion */}
           <View style={{ gap: 12 }}>
-            {/* Error Message */}
+            {/* Message d'erreur */}
             {error && (
               <View
                 style={{
@@ -156,7 +179,7 @@ export default function Login() {
               </View>
             )}
 
-            {/* Phone Input */}
+            {/* Champ téléphone */}
             <View>
               <Text
                 style={{
@@ -166,7 +189,7 @@ export default function Login() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Téléphone
+                {t.phone}
               </Text>
               <View
                 style={{
@@ -208,7 +231,7 @@ export default function Login() {
               </View>
             </View>
 
-            {/* Password Input */}
+            {/* Champ mot de passe */}
             <View>
               <Text
                 style={{
@@ -218,7 +241,7 @@ export default function Login() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Mot de passe
+                {t.password}
               </Text>
               <View
                 style={{
@@ -255,7 +278,7 @@ export default function Login() {
               </View>
             </View>
 
-            {/* Remember Me & Forgot Password */}
+            {/* Se souvenir de moi / Mot de passe oublié */}
             <View
               style={{
                 flexDirection: 'row',
@@ -282,20 +305,19 @@ export default function Login() {
                   }}>
                   {rememberMe && <Text style={{ fontSize: 10, color: '#fff' }}>✓</Text>}
                 </View>
-                <Text style={{ fontSize: 13, color: colors.subtext }}>Se souvenir de moi</Text>
+                <Text style={{ fontSize: 13, color: colors.subtext }}>{t.rememberMe}</Text>
               </TouchableOpacity>
-
               <TouchableOpacity
-                onPress={handleForgotPassword}
+                onPress={() => router.push('/reset')}
                 disabled={isLoading}
                 activeOpacity={0.7}>
                 <Text style={{ fontSize: 13, fontWeight: '700', color: colors.accent }}>
-                  Mot de passe oublié ?
+                  {t.forgotPassword}
                 </Text>
               </TouchableOpacity>
             </View>
 
-            {/* Login Button */}
+            {/* Bouton de connexion */}
             <TouchableOpacity
               onPress={handleLogin}
               disabled={isLoading}
@@ -315,13 +337,13 @@ export default function Login() {
               ) : (
                 <Text
                   style={{ textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#fff' }}>
-                  Se connecter
+                  {t.login}
                 </Text>
               )}
             </TouchableOpacity>
           </View>
 
-          {/* Footer */}
+          {/* Lien vers l'inscription */}
           <View
             style={{
               flexDirection: 'row',
@@ -330,10 +352,10 @@ export default function Login() {
               paddingBottom: 8,
               paddingTop: 16,
             }}>
-            <Text style={{ fontSize: 15, color: colors.subtext }}>Pas encore de compte ? </Text>
+            <Text style={{ fontSize: 15, color: colors.subtext }}>{t.noAccount}</Text>
             <TouchableOpacity onPress={() => router.push('/register')}>
               <Text style={{ fontSize: 15, fontWeight: '700', color: colors.accent }}>
-                S'inscrire
+                {t.register}
               </Text>
             </TouchableOpacity>
           </View>

@@ -5,10 +5,29 @@ import { Info } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
+// ─── Traductions ───────────────────────────────────────────────────
+const translations = {
+  Français: {
+    title: 'Mot de passe oublié',
+    description: 'Veuillez contacter le support pour récupérer votre mot de passe.',
+    button: 'Retour à la connexion',
+  },
+  English: {
+    title: 'Forgot password',
+    description: 'Please contact support to recover your password.',
+    button: 'Back to login',
+  },
+};
+
+// ─── Écran de réinitialisation du mot de passe ─────────────────────
+// Informe l'utilisateur de contacter le support pour la récupération
 export default function ResetPassword() {
   const router = useRouter();
   const { colors } = useTheme();
+  const { language } = useLanguage();
+  const t = translations[language];
 
   return (
     <SafeAreaView
@@ -19,6 +38,7 @@ export default function ResetPassword() {
         paddingVertical: 16,
       }}>
       <BackgroundOrbs />
+
       {/* Logo */}
       <View style={{ position: 'absolute', left: 0, right: 0, top: 48, alignItems: 'center' }}>
         <Image
@@ -28,7 +48,7 @@ export default function ResetPassword() {
         />
       </View>
 
-      {/* Content */}
+      {/* Contenu central */}
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View
           style={{
@@ -42,7 +62,6 @@ export default function ResetPassword() {
           }}>
           <Info size={48} color="#86be3f" />
         </View>
-
         <Text
           style={{
             marginBottom: 12,
@@ -51,9 +70,8 @@ export default function ResetPassword() {
             fontWeight: '800',
             color: colors.text,
           }}>
-          Mot de passe oublié
+          {t.title}
         </Text>
-
         <Text
           style={{
             paddingHorizontal: 24,
@@ -63,11 +81,11 @@ export default function ResetPassword() {
             lineHeight: 22,
             color: colors.subtext,
           }}>
-          Veuillez contacter le support pour récupérer votre mot de passe.
+          {t.description}
         </Text>
       </View>
 
-      {/* Button */}
+      {/* Bouton retour */}
       <View style={{ position: 'absolute', bottom: 32, left: 24, right: 24 }}>
         <TouchableOpacity
           onPress={() => router.replace('/')}
@@ -82,7 +100,7 @@ export default function ResetPassword() {
             paddingVertical: 16,
           }}>
           <Text style={{ textAlign: 'center', fontSize: 18, fontWeight: '700', color: '#fff' }}>
-            Retour à la connexion
+            {t.button}
           </Text>
         </TouchableOpacity>
       </View>

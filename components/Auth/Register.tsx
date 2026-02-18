@@ -1,15 +1,5 @@
 import React, { useState, useRef } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  Alert,
-  TouchableOpacity,
-  KeyboardAvoidingView,
-  Platform,
-  Image,
-  ScrollView,
-} from 'react-native';
+import { View, Text, TextInput, Alert, TouchableOpacity, KeyboardAvoidingView, Platform, Image, ScrollView, } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Eye, EyeOff, CheckCircle2 } from 'lucide-react-native';
 import axios from 'axios';
@@ -18,68 +8,100 @@ import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { BackgroundOrbs } from 'components/BackgroundOrbs';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useLanguage } from '../../contexts/LanguageContext';
 
+// ─── Traductions ───────────────────────────────────────────────────
+const translations = {
+  Français: {
+    title: 'Créer un compte',
+    subtitle: 'Inscrivez-vous pour commencer !',
+    lastName: 'Nom',
+    firstName: 'Prénom',
+    phone: 'Téléphone',
+    password: 'Mot de passe',
+    confirmPassword: 'Confirmer Mot de passe',
+    passwordHint: 'Min. 6 caractères, 1 Majuscule, 1 Chiffre',
+    register: "S'inscrire",
+    hasAccount: 'Déjà un compte ? ',
+    login: 'Se connecter',
+    errorTitle: 'Erreur',
+    connectionError: 'Erreur Connexion',
+    serverError: 'Serveur injoignable',
+    unknownError: 'Erreur inconnue',
+  },
+  English: {
+    title: 'Create an account',
+    subtitle: 'Sign up to get started!',
+    lastName: 'Last name',
+    firstName: 'First name',
+    phone: 'Phone',
+    password: 'Password',
+    confirmPassword: 'Confirm Password',
+    passwordHint: 'Min. 6 characters, 1 Uppercase, 1 Number',
+    register: 'Sign up',
+    hasAccount: 'Already have an account? ',
+    login: 'Sign in',
+    errorTitle: 'Error',
+    connectionError: 'Connection Error',
+    serverError: 'Server unreachable',
+    unknownError: 'Unknown error',
+  },
+};
+
+// ─── Écran d'inscription ───────────────────────────────────────────
 export default function Register() {
-  const { isDark, colors } = useTheme();
+  const { colors } = useTheme();
+  const { language } = useLanguage();
+  const t = translations[language];
   const router = useRouter();
+  const scrollViewRef = useRef<ScrollView>(null);
 
+  // ─── État du formulaire ────────────────────────────────────────
   const [nom, setNom] = useState('');
   const [prenom, setPrenom] = useState('');
   const [telephone, setTelephone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-
   const [showPass, setShowPass] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const scrollViewRef = useRef<ScrollView>(null);
-
+  // ─── Validation en temps réel ──────────────────────────────────
   const isPhoneValid = /^[67]\d{8}$/.test(telephone);
   const isPasswordValid = password.length >= 6 && /[A-Z]/.test(password) && /[0-9]/.test(password);
   const passwordsMatch = confirmPassword === password && confirmPassword !== '';
   const isConfirmValid = isPasswordValid && passwordsMatch;
   const isFormValid = nom && prenom && isPhoneValid && isPasswordValid && isConfirmValid;
 
+  // ─── Soumission du formulaire ──────────────────────────────────
   const handleRegister = async () => {
     if (!isFormValid) return;
 
     try {
       const response = await axios.post(
         `${BASE_URL}/api/register`,
-        {
-          first_name: prenom,
-          last_name: nom,
-          telephone: telephone,
-          password: password,
-        },
-        {
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-        }
+        { first_name: prenom, last_name: nom, telephone, password },
+        { headers: { Accept: 'application/json', 'Content-Type': 'application/json' } }
       );
 
-      console.log('Token:', response.data.access_token);
       await AsyncStorage.setItem('userToken', response.data.access_token);
-      if (response.data.user && response.data.user.first_name) {
+      if (response.data.user?.first_name) {
         await AsyncStorage.setItem('userName', response.data.user.first_name);
       }
       router.replace('/(tabs)/home');
     } catch (err: any) {
-      if (err.response && err.response.data) {
+      if (err.response?.data) {
         const serverErrors = err.response.data.errors as Record<string, string[]> | undefined;
         const message = serverErrors
           ? Object.values(serverErrors)[0][0]
-          : err.response.data.message || 'Erreur inconnue';
-
-        Alert.alert('Erreur', message);
+          : err.response.data.message || t.unknownError;
+        Alert.alert(t.errorTitle, message);
       } else {
-        Alert.alert('Erreur Connexion', 'Serveur injoignable');
+        Alert.alert(t.connectionError, t.serverError);
       }
     }
   };
 
+  // ─── Rendu ─────────────────────────────────────────────────────
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
       <BackgroundOrbs />
@@ -97,6 +119,7 @@ export default function Register() {
           }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
+          {/* Logo */}
           <View style={{ alignItems: 'center' }}>
             <Image
               source={require('../../assets/logo-bellacure.png')}
@@ -105,10 +128,9 @@ export default function Register() {
             />
           </View>
 
+          {/* Titre et sous-titre */}
           <View style={{ alignItems: 'center' }}>
-            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>
-              Créer un compte
-            </Text>
+            <Text style={{ fontSize: 24, fontWeight: '800', color: colors.text }}>{t.title}</Text>
             <Text
               style={{
                 marginTop: 4,
@@ -117,11 +139,13 @@ export default function Register() {
                 fontWeight: '500',
                 color: '#86be3f',
               }}>
-              Inscrivez-vous pour commencer !
+              {t.subtitle}
             </Text>
           </View>
 
+          {/* Formulaire d'inscription */}
           <View style={{ gap: 12 }}>
+            {/* Champ nom */}
             <View>
               <Text
                 style={{
@@ -131,7 +155,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Nom
+                {t.lastName}
               </Text>
               <TextInput
                 style={{
@@ -143,13 +167,14 @@ export default function Register() {
                   paddingVertical: 12,
                   color: colors.text,
                 }}
-                placeholder="Nom"
+                placeholder={t.lastName}
                 placeholderTextColor={colors.muted}
                 value={nom}
                 onChangeText={setNom}
               />
             </View>
 
+            {/* Champ prénom */}
             <View>
               <Text
                 style={{
@@ -159,7 +184,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Prénom
+                {t.firstName}
               </Text>
               <TextInput
                 style={{
@@ -171,13 +196,14 @@ export default function Register() {
                   paddingVertical: 12,
                   color: colors.text,
                 }}
-                placeholder="Prénom"
+                placeholder={t.firstName}
                 placeholderTextColor={colors.muted}
                 value={prenom}
                 onChangeText={setPrenom}
               />
             </View>
 
+            {/* Champ téléphone */}
             <View>
               <Text
                 style={{
@@ -187,7 +213,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Téléphone
+                {t.phone}
               </Text>
               <View
                 style={{
@@ -231,6 +257,7 @@ export default function Register() {
               </View>
             </View>
 
+            {/* Champ mot de passe */}
             <View>
               <Text
                 style={{
@@ -240,7 +267,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Mot de passe
+                {t.password}
               </Text>
               <View
                 style={{
@@ -278,6 +305,7 @@ export default function Register() {
               </View>
             </View>
 
+            {/* Champ confirmation mot de passe */}
             <View>
               <Text
                 style={{
@@ -287,7 +315,7 @@ export default function Register() {
                   fontWeight: '700',
                   color: colors.subtext,
                 }}>
-                Confirmer Mot de passe
+                {t.confirmPassword}
               </Text>
               <View
                 style={{
@@ -331,10 +359,11 @@ export default function Register() {
                   fontSize: 10,
                   color: colors.muted,
                 }}>
-                Min. 6 caractères, 1 Majuscule, 1 Chiffre
+                {t.passwordHint}
               </Text>
             </View>
 
+            {/* Bouton d'inscription */}
             <TouchableOpacity
               onPress={handleRegister}
               disabled={!isFormValid}
@@ -356,11 +385,12 @@ export default function Register() {
                   fontWeight: '700',
                   color: isFormValid ? '#fff' : colors.muted,
                 }}>
-                S'inscrire
+                {t.register}
               </Text>
             </TouchableOpacity>
           </View>
 
+          {/* Lien vers la connexion */}
           <View
             style={{
               flexDirection: 'row',
@@ -369,10 +399,10 @@ export default function Register() {
               paddingBottom: 8,
               paddingTop: 16,
             }}>
-            <Text style={{ fontSize: 15, color: colors.subtext }}>Déjà un compte ? </Text>
+            <Text style={{ fontSize: 15, color: colors.subtext }}>{t.hasAccount}</Text>
             <TouchableOpacity onPress={() => router.replace('/')}>
               <Text style={{ fontSize: 15, fontWeight: '700', color: colors.accent }}>
-                Se connecter
+                {t.login}
               </Text>
             </TouchableOpacity>
           </View>

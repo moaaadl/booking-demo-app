@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guide de Déploiement et Configuration - Bellacure</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      h1 {
+        color: #2c3e50;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+      }
+      h2 {
+        color: #2980b9;
+        margin-top: 30px;
+      }
+      h3 {
+        color: #34495e;
+        margin-top: 20px;
+      }
+      code {
+        background-color: #f8f9fa;
+        padding: 2px 5px;
+        border-radius: 4px;
+        font-family: "Consolas", "Monaco", monospace;
+        font-size: 0.9em;
+        color: #e74c3c;
+      }
+      pre {
+        background-color: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        overflow-x: auto;
+        border: 1px solid #e1e4e8;
+      }
+      pre code {
+        color: #333;
+        background-color: transparent;
+        padding: 0;
+      }
+      ul,
+      ol {
+        margin-bottom: 20px;
+      }
+      li {
+        margin-bottom: 5px;
+      }
+      a {
+        color: #3498db;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      .note {
+        background-color: #e8f4fd;
+        border-left: 4px solid #3498db;
+        padding: 15px;
+        margin: 20px 0;
+      }
+      @media print {
+        body {
+          font-size: 12pt;
+          max-width: 100%;
+          padding: 0;
+        }
+        a {
+          text-decoration: none;
+          color: #000;
+        }
+        pre,
+        code {
+          border: 1px solid #ccc;
+          white-space: pre-wrap;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Guide de Déploiement et Configuration</h1>
+    <p>
+      Ce guide technique explique comment configurer l'application pour un
+      nouvel environnement (nouveau compte Firebase, nouveau serveur, compte
+      chef de projet).
+    </p>
+
+    <h2>1. Configuration Firebase (Notifications Push)</h2>
+    <p>
+      L'application utilise Firebase Cloud Messaging (FCM) pour les
+      notifications Android. Pour changer de compte propriétaire :
+    </p>
+
+    <h3>A. Créer un nouveau projet Firebase</h3>
+    <ol>
+      <li>
+        Allez sur
+        <a href="https://console.firebase.google.com/"
+          >console.firebase.google.com</a
+        >.
+      </li>
+      <li>Créez un nouveau projet (ex: <code>bellacure-prod</code>).</li>
+      <li>
+        Dans les paramètres du projet, ajoutez une
+        <strong>application Android</strong>.
+        <ul>
+          <li>
+            <strong>Package Name</strong> : Doit être identique à celui dans
+            <code>app.json</code> (actuellement <code>com.bellacure.app</code>).
+          </li>
+        </ul>
+      </li>
+      <li>
+        Téléchargez le fichier <strong><code>google-services.json</code></strong
+        >.
+      </li>
+      <li>
+        Remplacez le fichier existant dans le dossier frontend :
+        <ul>
+          <li>
+            <code>frontend/calendar-front-mobile-app/google-services.json</code>
+          </li>
+        </ul>
+      </li>
+    </ol>
+
+    <h3>B. Récupérer la Clé Serveur (FCM)</h3>
+    <ol>
+      <li>
+        Toujours dans la console Firebase > Paramètres du projet > Onglet
+        <strong>Cloud Messaging</strong>.
+      </li>
+      <li>
+        Copiez la <strong>Clé serveur</strong> (Server Key) ou activez l'API
+        "Cloud Messaging (Legacy)" si nécessaire.
+      </li>
+      <li>
+        Vous aurez besoin de cette clé pour la configuration Expo ci-dessous.
+      </li>
+    </ol>
+
+    <hr />
+
+    <h2>2. Configuration Expo (Service de Build & Push)</h2>
+    <p>
+      L'application est construite via Expo Application Services (EAS). Pour
+      changer de compte Expo :
+    </p>
+
+    <ol>
+      <li>Installez EAS CLI : <code>npm install -g eas-cli</code></li>
+      <li>Connectez-vous avec le nouveau compte : <code>eas login</code></li>
+      <li>
+        À la racine du dossier frontend, initialisez le nouveau projet :
+        <pre><code>eas init</code></pre>
+        <ul>
+          <li>
+            Cela mettra à jour l'ID du projet (<code>projectId</code>) dans
+            <code>app.json</code>.
+          </li>
+        </ul>
+      </li>
+      <li>
+        Configurez les identifiants Android pour les notifications Push :
+        <pre><code>eas credentials</code></pre>
+        <ul>
+          <li>
+            Sélectionnez "Android" > "Keystore: Manage everything
+            automatically".
+          </li>
+          <li>
+            Quand demandé pour <strong>"FCM Server Key"</strong> (ou Google
+            Cloud Messaging Token), collez la clé récupérée à l'étape 1B.
+          </li>
+        </ul>
+      </li>
+    </ol>
+
+    <hr />
+
+    <h2>3. Configuration du Backend (Laravel)</h2>
+    <p>
+      Lors du déploiement sur le serveur de production, modifiez le fichier
+      <code>.env</code> à la racine du dossier backend :
+    </p>
+
+    <h3>A. Base de données</h3>
+    <p>
+      Mettez à jour les informations de connexion à la base de données de
+      production :
+    </p>
+    <pre><code>DB_CONNECTION=mysql
+DB_HOST=127.0.0.1  # Adresse IP du serveur BDD
+DB_PORT=3306
+DB_DATABASE=nom_de_votre_bdd
+DB_USERNAME=votre_utilisateur
+DB_PASSWORD=votre_mot_de_passe</code></pre>
+
+    <h3>B. URL de l'application</h3>
+    <p>Indiquez l'URL publique de votre API :</p>
+    <pre><code>APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://api.votre-domaine.com</code></pre>
+
+    <h3>C. Gestion des notifications (Tâches planifiées)</h3>
+    <p>
+      Pour que les rappels automatiques et mises à jour de statut fonctionnent,
+      configurez le CRON sur le serveur (cPanel ou Linux) :
+    </p>
+    <pre><code>* * * * * cd /chemin/vers/votre/projet && php artisan schedule:run >> /dev/null 2>&1</code></pre>
+
+    <hr />
+
+    <h2>4. Configuration du Frontend (Lier à l'API)</h2>
+    <p>
+      Avant de générer l'application mobile finale (APK/AAB), vous devez
+      indiquer l'adresse du serveur backend.
+    </p>
+
+    <ol>
+      <li>
+        Ouvrez le fichier
+        <code>frontend/calendar-front-mobile-app/env.js</code>.
+      </li>
+      <li>Remplacez l'URL locale par l'URL de production :</li>
+    </ol>
+
+    <pre><code>// Remplacer http://10.0.2.2:8000 par votre URL réelle (https)
+export const BASE_URL = 'https://api.votre-domaine.com';</code></pre>
+
+    <hr />
+
+    <h2>5. Génération de l'Application</h2>
+    <p>
+      Une fois toutes les configurations terminées, lancez la construction de
+      l'application :
+    </p>
+
+    <pre><code>cd frontend/calendar-front-mobile-app
+eas build --platform android --profile production</code></pre>
+
+    <p>
+      Cela générera un fichier <code>.aab</code> prêt à être téléversé sur le
+      Play Store.
+    </p>
+  </body>
+</html>
